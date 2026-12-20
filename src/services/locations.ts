@@ -2,18 +2,14 @@ import { supabase } from '../lib/supabase';
 export interface DbLocation { id:string; name:string; name_hi?:string; slug:string; type:'state'|'district'|'city'|'locality'; parent_id?:string|null; is_active:boolean; created_at:string; }
 const LS='cj_locations_db';
 const seed:DbLocation[]=[
-  {id:'loc-mp',name:'Madhya Pradesh',name_hi:'मध्यप्रदेश',slug:'madhya-pradesh',type:'state',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-bhopal',name:'Bhopal',name_hi:'भोपाल',slug:'bhopal',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-indore',name:'Indore',name_hi:'इंदौर',slug:'indore',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-jabalpur',name:'Jabalpur',name_hi:'जबलपुर',slug:'jabalpur',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-gwalior',name:'Gwalior',name_hi:'ग्वालियर',slug:'gwalior',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-satna',name:'Satna',name_hi:'सतना',slug:'satna',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-sagar',name:'Sagar',name_hi:'सागर',slug:'sagar',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-harda',name:'Harda',name_hi:'हरदा',slug:'harda',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-vidisha',name:'Vidisha',name_hi:'विदिशा',slug:'vidisha',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
-  {id:'loc-narsinghpur',name:'Narsinghpur',name_hi:'नरसिंहपुर',slug:'narsinghpur',type:'city',parent_id:'loc-mp',is_active:true,created_at:new Date().toISOString()},
+  {id:'loc-up',name:'Uttar Pradesh',name_hi:'उत्तर प्रदेश',slug:'uttar-pradesh',type:'state',is_active:true,created_at:new Date().toISOString()},
+  {id:'loc-maharajganj',name:'Maharajganj',name_hi:'महराजगंज',slug:'maharajganj',type:'district',parent_id:'loc-up',is_active:true,created_at:new Date().toISOString()},
+  {id:'loc-paniyara',name:'Paniyara',name_hi:'पनियरा',slug:'paniyara',type:'city',parent_id:'loc-maharajganj',is_active:true,created_at:new Date().toISOString()},
+  {id:'loc-cg',name:'Chhattisgarh',name_hi:'छत्तीसगढ़',slug:'chhattisgarh',type:'state',is_active:true,created_at:new Date().toISOString()},
+  {id:'loc-durg',name:'Durg',name_hi:'दुर्ग',slug:'durg',type:'district',parent_id:'loc-cg',is_active:true,created_at:new Date().toISOString()},
+  {id:'loc-bhilai',name:'Bhilai',name_hi:'भिलाई',slug:'bhilai',type:'city',parent_id:'loc-durg',is_active:true,created_at:new Date().toISOString()},
 ];
-function getLocal():DbLocation[]{ try{const r=localStorage.getItem(LS); if(r) return JSON.parse(r); localStorage.setItem(LS,JSON.stringify(seed)); return seed;}catch{return seed} }
+function getLocal():DbLocation[]{ try{const r=localStorage.getItem(LS); if(r){const saved:DbLocation[]=JSON.parse(r); const ids=new Set(saved.map(x=>x.id)); const additions=seed.filter(x=>!ids.has(x.id)); if(additions.length){const merged=[...saved,...additions]; localStorage.setItem(LS,JSON.stringify(merged)); return merged;} return saved;} localStorage.setItem(LS,JSON.stringify(seed)); return seed;}catch{return seed} }
 function setLocal(d:DbLocation[]){ try{localStorage.setItem(LS,JSON.stringify(d));}catch{} }
 async function trySupabase<T>(fn:()=>Promise<T>, fallback:T):Promise<T>{ try{return await fn();}catch(e:any){const m=e?.message||''; if(m.includes('Could not find')||m.includes('Failed to fetch')||m.includes('placeholder')) return fallback; throw e;} }
 export const locationsService={

@@ -109,7 +109,7 @@ export const EpaperThumbnail: React.FC<EpaperThumbnailProps> = ({
         <div className="flex items-center justify-center gap-1.5 pt-0.5">
           <Newspaper className="w-4 h-4 text-[#8B0000]" />
           <h4 className="font-black text-sm tracking-tight text-[#8B0000] dark:text-red-500 font-devanagari leading-none">
-            चित्रकूट ज्योति
+            न्यूज़ पनियरा
           </h4>
         </div>
         <p className="text-[7px] text-neutral-500 font-mono uppercase tracking-widest">

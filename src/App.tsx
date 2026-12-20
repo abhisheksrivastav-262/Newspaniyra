@@ -6,6 +6,7 @@ import { GlobalHeader } from './components/common/GlobalHeader';
 import { BreakingTicker } from './components/common/BreakingTicker';
 import { GlobalFooter } from './components/common/GlobalFooter';
 import { MobileBottomNav } from './components/common/MobileBottomNav';
+import { MessageCircle, Phone } from 'lucide-react';
 import { ProtectedRoute } from './components/admin/ProtectedRoute';
 import { AdminLayout } from './components/admin/AdminLayout';
 
@@ -63,6 +64,10 @@ const PublicLayout: React.FC = () => (
     <main className="flex-1"><Outlet /></main>
     <GlobalFooter />
     <MobileBottomNav />
+    <div className="fixed right-3 bottom-[88px] lg:bottom-5 z-50 flex flex-col gap-2">
+      <a href="tel:+919415117553" aria-label="Call News Paniyara" title="Call" className="grid h-11 w-11 place-items-center rounded-full bg-[#b51220] text-white shadow-lg"><Phone className="h-5 w-5" /></a>
+      <a href="https://wa.me/919415117553" aria-label="WhatsApp News Paniyara" title="WhatsApp" className="grid h-11 w-11 place-items-center rounded-full bg-green-700 text-white shadow-lg"><MessageCircle className="h-5 w-5" /></a>
+    </div>
   </div>
 );
 

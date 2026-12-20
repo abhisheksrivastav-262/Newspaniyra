@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Newspaper, Mail, Phone, MapPin, Heart } from 'lucide-react';
+import { Newspaper, Phone, MapPin, Heart } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
 import { getT } from '../../lib/i18n';
 
@@ -14,10 +14,11 @@ export const GlobalFooter: React.FC = () => {
         <div className="flex flex-col lg:flex-row gap-6 pb-6 border-b border-white/10">
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <img src="/assets/logo.jpg" alt="Logo" className="h-14 sm:h-16 w-auto rounded-xl p-1 bg-white shadow" />
+              <img src="/assets/news-paniyara.png" alt="न्यूज़ पनियरा" className="h-20 w-20 object-contain" />
+              <div><h2 className="font-black text-xl font-devanagari">न्यूज़ पनियरा</h2><p className="text-sm">News Paniyara</p></div>
             </div>
             <p className={`text-sm text-slate-300 mt-3 leading-relaxed max-w-2xl ${isEn?'':'font-devanagari'}`}>
-              “वैचारिक, सकारात्मक, देश-दुनिया, क्राइम, धर्म, ज्योतिष, वास्तु, कैरियर, लाइफस्टाइल सहित विविध खबरें”
+              “सच खबर, सबके लिए”
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button onClick={()=>setLanguage(isEn?'hi':'en')} className="bg-white text-[#8B0000] font-bold px-3 py-1.5 rounded-full text-xs flex items-center gap-1">
@@ -32,16 +33,16 @@ export const GlobalFooter: React.FC = () => {
 
           <div className="bg-white text-slate-900 rounded-2xl p-4 sm:p-5 border-2 border-amber-300 shadow-xl max-w-sm w-full">
             <div className="flex gap-3">
-              <img src="/assets/founder.jpg" alt="editor" className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover border-2 border-[#8B0000] shadow" />
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-[#102a56] text-white grid place-items-center font-black">NP</div>
               <div className="flex-1 min-w-0">
-                <h3 className={`font-black text-base leading-none ${isEn?'':'font-devanagari'}`}>{isEn?'Rajkumar Soni':'राजकुमार सोनी'}</h3>
-                <p className="text-xs font-bold text-[#8B0000] bg-amber-100 inline-block px-2 py-0.5 rounded-full mt-1">{isEn?'Editor':'संपादक'}</p>
-                <p className="text-xs text-slate-600 flex items-center gap-1 mt-1"><MapPin className="w-3 h-3" /> {t.common.bhopalMP}</p>
+                <h3 className="font-black text-base leading-none">ABARAT ALI</h3>
+                <p className="text-xs font-bold text-[#8B0000] bg-amber-100 inline-block px-2 py-0.5 rounded-full mt-1">{isEn?'Contact':'संपर्क व्यक्ति'}</p>
               </div>
             </div>
             <div className="mt-3 space-y-1.5 text-xs">
-              <a href="tel:+918827294576" className="flex items-center gap-2 bg-slate-50 border rounded-lg px-3 py-2 hover:bg-amber-50"><Phone className="w-3.5 h-3.5 text-[#8B0000]" /> 8827294576, 8982635688</a>
-              <a href="mailto:chitrakootjyotinews@gmail.com" className="flex items-center gap-2 bg-slate-50 border rounded-lg px-3 py-2 hover:bg-amber-50 break-all"><Mail className="w-3.5 h-3.5 text-[#8B0000]" /> chitrakootjyotinews@gmail.com</a>
+              <a href="tel:+919415117553" className="flex items-center gap-2 bg-slate-50 border rounded-lg px-3 py-2 hover:bg-amber-50"><Phone className="w-3.5 h-3.5 text-[#8B0000]" /> 9415117553</a>
+              <a href="https://wa.me/919415117553" className="flex items-center gap-2 bg-slate-50 border rounded-lg px-3 py-2 hover:bg-amber-50">WhatsApp</a>
+              <p className="text-xs"><MapPin className="w-3 h-3 inline"/> सेक्टर 7, सड़क नंबर 22A, क्वार्टर नंबर 1A, भिलाई, दुर्ग, छत्तीसगढ़</p><p className="text-xs"><MapPin className="w-3 h-3 inline"/> पनियरा बाजार, महराजगंज, उत्तर प्रदेश</p>
             </div>
             <p className="text-[10px] text-slate-500 mt-2 text-center">{isEn?'For news / ads contact':'संपर्क • विज्ञापन • खबरों हेतु संपर्क करें'}</p>
           </div>
@@ -92,8 +93,8 @@ export const GlobalFooter: React.FC = () => {
         </div>
 
         <div className="pt-4 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <p className={`flex items-center gap-1 ${isEn?'':'font-devanagari'}`}>© 2026 {isEn?'Digital News':'दैनिक चित्रकूट ज्योति'} • {isEn?'All rights reserved':'सर्वाधिकार सुरक्षित'} • <Heart className="w-3 h-3 text-red-500 inline" /> {isEn?'Published from Bhopal':'भोपाल से प्रकाशित'}</p>
-          <p className="text-[10px] text-slate-400 text-center font-mono">स्थापना : 2020 • RNI/MPHIN/2020/79309 • Bhopal (M.P.)</p>
+          <p className={`flex items-center gap-1 ${isEn?'':'font-devanagari'}`}>© {new Date().getFullYear()} News Paniyara. All Rights Reserved. <Heart className="w-3 h-3 text-red-500 inline" /></p>
+          <p className="text-[10px] text-slate-400 text-center">ABARAT ALI · 9415117553</p>
         </div>
       </div>
     </footer>

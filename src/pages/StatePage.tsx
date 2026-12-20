@@ -35,6 +35,12 @@ const stateDetailsMap: Record<string, { name: string; capital: string; cities: s
     cities: ['Lucknow', 'Varanasi', 'Kanpur', 'Noida', 'Agra', 'Prayagraj'],
     description: 'Coverage on UP expressway corridors, law and order, industrial investments, religious tourism, and local civic issues.'
   },
+  chhattisgarh: {
+    name: 'Chhattisgarh',
+    capital: 'Raipur',
+    cities: ['Bhilai', 'Durg', 'Raipur', 'Bilaspur', 'Rajnandgaon'],
+    description: 'Local coverage from Bhilai and Durg, alongside Chhattisgarh state news and civic updates.'
+  },
   karnataka: {
     name: 'Karnataka',
     capital: 'Bengaluru',
@@ -138,6 +144,7 @@ export const StatePage: React.FC = () => {
               <li><Link to="/state/delhi" className="hover:text-red-800 block p-1.5 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">Delhi NCR Edition</Link></li>
               <li><Link to="/state/rajasthan" className="hover:text-red-800 block p-1.5 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">Rajasthan Bureau</Link></li>
               <li><Link to="/state/uttar-pradesh" className="hover:text-red-800 block p-1.5 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">Uttar Pradesh Desk</Link></li>
+              <li><Link to="/state/chhattisgarh" className="hover:text-red-800 block p-1.5 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">Chhattisgarh • Bhilai / Durg</Link></li>
               <li><Link to="/state/karnataka" className="hover:text-red-800 block p-1.5 bg-slate-50 dark:bg-slate-950 rounded border border-slate-200 dark:border-slate-800">Karnataka & Bengaluru</Link></li>
             </ul>
           </div>

@@ -8,8 +8,8 @@ import { Upload, Trash2, Eye, Download, Star, Newspaper, CheckCircle2, Loader2, 
 export const EpaperManager: React.FC = () => {
   const [list, setList] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [title, setTitle] = useState('चित्रकूट ज्योति – दैनिक संस्करण');
-  const [cityEdition, setCityEdition] = useState('चित्रकूट');
+  const [title, setTitle] = useState('न्यूज़ पनियरा – दैनिक संस्करण');
+  const [cityEdition, setCityEdition] = useState('पनियरा');
   const [editionDate, setEditionDate] = useState(new Date().toISOString().slice(0, 10));
   const [pageCount, setPageCount] = useState(8);
   const [isFeatured, setIsFeatured] = useState(true);
@@ -117,7 +117,7 @@ export const EpaperManager: React.FC = () => {
             <input
               value={title}
               onChange={e => setTitle(e.target.value)}
-              placeholder="उदा. चित्रकूट ज्योति - भोपाल मुख्य संस्करण"
+              placeholder="उदा. न्यूज़ पनियरा दैनिक संस्करण"
               className="w-full px-3 py-2 rounded-xl border-2 border-black bg-white text-black font-medium text-xs focus:outline-none"
             />
           </div>
@@ -129,7 +129,7 @@ export const EpaperManager: React.FC = () => {
               className="w-full px-3 py-2 rounded-xl border-2 border-black bg-white text-black font-medium text-xs focus:outline-none font-devanagari"
             >
               <option value="चित्रकूट">चित्रकूट</option>
-              <option value="भोपाल">भोपाल</option>
+              <option value="पनियरा">पनियरा • महराजगंज</option><option value="भिलाई">भिलाई • दुर्ग</option><option value="भोपाल">भोपाल</option>
               <option value="सतना">सतना</option>
               <option value="रीवा">रीवा</option>
               <option value="ग्वालियर">ग्वालियर</option>

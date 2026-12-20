@@ -27,6 +27,8 @@ export interface DbEpaper {
 
 export const CITIES_EDITIONS = [
   { id: 'all', name: 'सभी संस्करण', name_en: 'All Editions' },
+  { id: 'paniyara', name: 'पनियरा • महराजगंज', name_en: 'Paniyara • Maharajganj' },
+  { id: 'bhilai', name: 'भिलाई • दुर्ग', name_en: 'Bhilai • Durg' },
   { id: 'chitrakoot', name: 'चित्रकूट', name_en: 'Chitrakoot' },
   { id: 'bhopal', name: 'भोपाल', name_en: 'Bhopal' },
   { id: 'satna', name: 'सतना', name_en: 'Satna' },
@@ -40,14 +42,14 @@ const LS_KEY = 'cj_epapers_db';
 
 const SEED_EPAPERS: DbEpaper[] = [
   {
-    id: 'ep-today-chitrakoot',
-    title: 'दैनिक चित्रकूट ज्योति - चित्रकूट संस्करण',
-    title_hi: 'दैनिक चित्रकूट ज्योति - चित्रकूट संस्करण',
+    id: 'ep-today-paniyara',
+    title: 'न्यूज़ पनियरा - महराजगंज संस्करण',
+    title_hi: 'न्यूज़ पनियरा - महराजगंज संस्करण',
     edition_date: new Date().toISOString().slice(0, 10),
     edition_type: 'daily',
-    city_edition: 'चित्रकूट',
-    description: 'दैनिक चित्रकूट ज्योति का आज का ताजा मुख्य संस्करण। चित्रकूट धाम, सतना, बांदा एवं विंध्य क्षेत्र की प्रमुख खबरें।',
-    pdf_storage_path: 'sample-chitrakoot.pdf',
+    city_edition: 'पनियरा',
+    description: 'न्यूज़ पनियरा का आज का मुख्य संस्करण। पनियरा बाजार, महराजगंज, उत्तर प्रदेश की प्रमुख खबरें।',
+    pdf_storage_path: 'sample-paniyara.pdf',
     pdf_public_url: 'https://raw.githubusercontent.com/mozilla/pdf.js/ba2edeae/web/compressed.tracemonkey-pldi-09.pdf',
     file_size: 4250000,
     page_count: 8,
@@ -61,8 +63,8 @@ const SEED_EPAPERS: DbEpaper[] = [
   },
   {
     id: 'ep-today-bhopal',
-    title: 'दैनिक चित्रकूट ज्योति - भोपाल राज्य संस्करण',
-    title_hi: 'दैनिक चित्रकूट ज्योति - भोपाल राज्य संस्करण',
+    title: 'न्यूज़ पनियरा - भोपाल राज्य संस्करण',
+    title_hi: 'न्यूज़ पनियरा - भोपाल राज्य संस्करण',
     edition_date: new Date().toISOString().slice(0, 10),
     edition_type: 'daily',
     city_edition: 'भोपाल',
@@ -81,8 +83,8 @@ const SEED_EPAPERS: DbEpaper[] = [
   },
   {
     id: 'ep-today-satna',
-    title: 'दैनिक चित्रकूट ज्योति - सतना जिला संस्करण',
-    title_hi: 'दैनिक चित्रकूट ज्योति - सतना जिला संस्करण',
+    title: 'न्यूज़ पनियरा - सतना जिला संस्करण',
+    title_hi: 'न्यूज़ पनियरा - सतना जिला संस्करण',
     edition_date: new Date().toISOString().slice(0, 10),
     edition_type: 'daily',
     city_edition: 'सतना',
@@ -101,8 +103,8 @@ const SEED_EPAPERS: DbEpaper[] = [
   },
   {
     id: 'ep-today-rewa',
-    title: 'दैनिक चित्रकूट ज्योति - रीवा विंध्य संस्करण',
-    title_hi: 'दैनिक चित्रकूट ज्योति - रीवा विंध्य संस्करण',
+    title: 'न्यूज़ पनियरा - रीवा विंध्य संस्करण',
+    title_hi: 'न्यूज़ पनियरा - रीवा विंध्य संस्करण',
     edition_date: new Date().toISOString().slice(0, 10),
     edition_type: 'daily',
     city_edition: 'रीवा',

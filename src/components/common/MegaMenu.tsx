@@ -5,17 +5,7 @@ import { X, MapPin, Sparkles } from 'lucide-react';
 
 interface MegaMenuProps { isOpen: boolean; onClose: () => void; }
 
-const mpCities = [
-  'भोपाल',
-  'इंदौर',
-  'जबलपुर',
-  'ग्वालियर',
-  'सतना',
-  'सागर',
-  'हरदा',
-  'विदिशा',
-  'नरसिंहपुर',
-];
+const regionalCities = ['पनियरा', 'महराजगंज', 'गोरखपुर', 'भिलाई', 'दुर्ग', 'रायपुर'];
 
 export const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, onClose }) => {
   const { articles } = useNews();
@@ -37,7 +27,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, onClose }) => {
             <h4 className="font-devanagari font-bold text-xs uppercase tracking-wider text-[#8B0000] mb-3 border-b border-red-200 pb-1">प्रमुख श्रेणियां</h4>
             <ul className="space-y-2 text-sm font-devanagari">
               <li><Link to="/desh-videsh" onClick={onClose} className="hover:text-[#8B0000] font-medium">देश-विदेश</Link></li>
-              <li><Link to="/pradesh" onClick={onClose} className="hover:text-[#8B0000] font-bold text-[#8B0000]">प्रदेश (मध्य प्रदेश)</Link></li>
+              <li><Link to="/pradesh" onClick={onClose} className="hover:text-[#8B0000] font-bold text-[#8B0000]">प्रदेश (उत्तर प्रदेश • छत्तीसगढ़)</Link></li>
               <li><Link to="/khel" onClick={onClose} className="hover:text-[#8B0000]">खेल</Link></li>
               <li><Link to="/dharm" onClick={onClose} className="hover:text-[#8B0000]">धर्म</Link></li>
               <li><Link to="/manoranjan" onClick={onClose} className="hover:text-[#8B0000]">मनोरंजन</Link></li>
@@ -63,7 +53,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, onClose }) => {
           <div>
             <h4 className="font-devanagari font-bold text-xs uppercase tracking-wider text-[#8B0000] mb-3 border-b border-red-200 pb-1 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> प्रदेश डेस्क (मुख्य शहर)</h4>
             <div className="grid grid-cols-2 gap-1.5 text-xs font-devanagari">
-              {mpCities.map(city => (
+              {regionalCities.map(city => (
                 <Link
                   key={city}
                   to={`/pradesh?city=${encodeURIComponent(city)}`}
@@ -75,7 +65,7 @@ export const MegaMenu: React.FC<MegaMenuProps> = ({ isOpen, onClose }) => {
               ))}
             </div>
             <Link to="/pradesh" onClick={onClose} className="inline-block mt-3 text-xs font-bold text-[#8B0000] hover:underline font-devanagari">
-              सभी जिलों की खबरें →
+              उत्तर प्रदेश और छत्तीसगढ़ की खबरें →
             </Link>
           </div>
 

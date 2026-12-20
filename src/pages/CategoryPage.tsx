@@ -7,12 +7,12 @@ import { SlidersHorizontal, MapPin } from 'lucide-react';
 
 interface CategoryPageProps { defaultCategory?: string; }
 
-const mpCities = ['सभी शहर', 'भोपाल', 'इंदौर', 'जबलपुर', 'ग्वालियर', 'सतना', 'सागर', 'हरदा', 'विदिशा', 'नरसिंहपुर'];
+const regionalCities = ['सभी क्षेत्र', 'पनियरा', 'महराजगंज', 'भिलाई', 'दुर्ग'];
 
 const hindiMap: Record<string, { en: string[], label: string }> = {
   'देश-विदेश': { en: ['india','world','national'], label: 'देश-विदेश' },
   'देश विदेश': { en: ['india','world'], label: 'देश-विदेश' },
-  'प्रदेश': { en: ['state','city','madhya','bhopal','indore'], label: 'प्रदेश' },
+  'प्रदेश': { en: ['state','city','uttar pradesh','chhattisgarh','paniyara','maharajganj','bhilai','durg'], label: 'प्रदेश' },
   'खेल': { en: ['cricket','sports'], label: 'खेल' },
   'धर्म': { en: ['culture','festival','religion'], label: 'धर्म' },
   'मनोरंजन': { en: ['entertainment','bollywood'], label: 'मनोरंजन' },
@@ -29,7 +29,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ defaultCategory }) =
   const { articles } = useNews();
   const [sortBy, setSortBy] = useState<'latest' | 'popular'>('latest');
 
-  const selectedCity = searchParams.get('city') || 'सभी शहर';
+  const selectedCity = searchParams.get('city') || 'सभी क्षेत्र';
 
   const rawSlug = paramSlug || defaultCategory || location.pathname.replace(/^\//, '');
   const decoded = decodeURIComponent(rawSlug || '');
@@ -39,7 +39,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ defaultCategory }) =
 
   const matchedArticles = articles.filter(a => {
     // If specific city selected under Pradesh
-    if (isPradesh && selectedCity && selectedCity !== 'सभी शहर') {
+    if (isPradesh && selectedCity && selectedCity !== 'सभी क्षेत्र') {
       const cityKey = selectedCity.toLowerCase();
       const inTitle = (a.hindiTitle || a.title || '').toLowerCase().includes(cityKey);
       const inCity = (a.city || '').toLowerCase().includes(cityKey);
@@ -80,7 +80,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ defaultCategory }) =
           <h1 className="font-devanagari font-black text-2xl sm:text-3xl text-slate-900 dark:text-slate-100 mt-1">
             {isPradesh && selectedCity !== 'सभी शहर' ? `${selectedCity} • ${formattedCategory}` : `${formattedCategory}`}
           </h1>
-          <p className="text-xs text-slate-500 font-devanagari">ताजा अपडेट • भोपाल • मध्यप्रदेश ब्यूरो</p>
+          <p className="text-xs text-slate-500 font-devanagari">ताज़ा अपडेट • पनियरा, महराजगंज, उत्तर प्रदेश • भिलाई, दुर्ग, छत्तीसगढ़</p>
         </div>
         <div className="flex items-center gap-2 bg-white dark:bg-slate-900 p-1.5 rounded-full border text-xs shrink-0">
           <span className="text-slate-500 font-bold flex items-center gap-1 pl-2"><SlidersHorizontal className="w-3.5 h-3.5" /> क्रम:</span>
@@ -94,16 +94,16 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ defaultCategory }) =
         <div className="mb-6 p-3 bg-red-50/60 dark:bg-slate-900/60 border border-red-200 dark:border-slate-800 rounded-xl">
           <div className="flex items-center gap-2 mb-2 font-devanagari text-xs font-bold text-[#8B0000] dark:text-red-400">
             <MapPin className="w-3.5 h-3.5" />
-            <span>मध्यप्रदेश के मुख्य शहर (चुनें):</span>
+            <span>पनियरा, महराजगंज और भिलाई-दुर्ग की खबरें:</span>
           </div>
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 font-devanagari text-xs">
-            {mpCities.map(c => {
+            {regionalCities.map(c => {
               const active = selectedCity === c;
               return (
                 <button
                   key={c}
                   onClick={() => {
-                    if (c === 'सभी शहर') {
+                    if (c === 'सभी क्षेत्र') {
                       searchParams.delete('city');
                       setSearchParams(searchParams);
                     } else {

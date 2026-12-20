@@ -281,7 +281,7 @@ export const EpaperReadPage: React.FC = () => {
     // Header Title
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `bold ${Math.max(20, canvas.width * 0.035)}px sans-serif`;
-    ctx.fillText('दैनिक चित्रकूट ज्योति', 20, 36);
+    ctx.fillText('न्यूज़ पनियरा', 20, 36);
 
     // Subheader
     ctx.fillStyle = '#FFD700';
@@ -315,16 +315,16 @@ export const EpaperReadPage: React.FC = () => {
 
   const handleShareReader = () => {
     const url = window.location.href;
-    const text = `📰 दैनिक चित्रकूट ज्योति ई-पेपर (${epaper?.edition_date || ''}) - पेज ${currentPage}\n${epaper?.title || ''}\nयहाँ ऑनलाइन पढ़ें: ${url}`;
+    const text = `📰 न्यूज़ पनियरा ई-पेपर (${epaper?.edition_date || ''}) - पेज ${currentPage}\n${epaper?.title || ''}\nयहाँ ऑनलाइन पढ़ें: ${url}`;
     if (navigator.share) {
-      navigator.share({ title: epaper?.title || 'चित्रकूट ज्योति', text, url }).catch(() => {});
+      navigator.share({ title: epaper?.title || 'न्यूज़ पनियरा', text, url }).catch(() => {});
     } else {
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
     }
   };
 
   const handleShareCropped = () => {
-    const text = `📰 दैनिक चित्रकूट ज्योति अखबार कतरन (${epaper?.edition_date} - पेज ${currentPage}):\nपूरा ई-पेपर पढ़ें: ${window.location.href}`;
+    const text = `📰 न्यूज़ पनियरा अखबार कतरन (${epaper?.edition_date} - पेज ${currentPage}):\nपूरा ई-पेपर पढ़ें: ${window.location.href}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
 
@@ -352,7 +352,7 @@ export const EpaperReadPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-sm sm:text-base font-black text-amber-400 font-devanagari line-clamp-1">
-                {epaper?.city_edition || epaper?.title || 'दैनिक चित्रकूट ज्योति'}
+                {epaper?.city_edition || epaper?.title || 'न्यूज़ पनियरा'}
               </span>
               <span className="bg-red-600 text-white text-[10px] font-mono font-bold px-1.5 py-0.5 rounded">
                 {epaper?.edition_date}
@@ -566,11 +566,11 @@ export const EpaperReadPage: React.FC = () => {
                       <div className="border-b-4 border-black pb-2 text-center">
                         <div className="flex items-center justify-between text-[10px] font-sans font-bold border-b border-black pb-1 mb-1 text-neutral-600">
                           <span>वर्ष 5 • अंक 182</span>
-                          <span>{epaper.city_edition || 'भोपाल/चित्रकूट'}</span>
+                          <span>{epaper.city_edition || 'पनियरा / भिलाई'}</span>
                           <span>{epaper.edition_date}</span>
                         </div>
                         <h1 className="text-3xl font-black font-devanagari tracking-tight text-[#8B0000]">
-                          दैनिक चित्रकूट ज्योति
+                          न्यूज़ पनियरा
                         </h1>
                         <p className="text-[9px] font-sans font-semibold tracking-widest text-neutral-700 uppercase mt-0.5">
                           विश्वसनीय • निष्पक्ष • निर्भीक डिजिटल संस्करण
@@ -586,7 +586,7 @@ export const EpaperReadPage: React.FC = () => {
                           {epaper.title}
                         </h2>
                         <p className="text-xs font-devanagari text-neutral-700 mt-2 leading-relaxed">
-                          {epaper.description || 'चित्रकूट धाम, विंध्य अंचल एवं मध्यप्रदेश की प्रमुख ताज़ा खबरें। पूरा ई-पेपर पढ़ने के लिए ऊपर वेब PDF मोड का उपयोग करें।'}
+                          {epaper.description || 'पनियरा, महराजगंज, उत्तर प्रदेश और भिलाई, दुर्ग, छत्तीसगढ़ की ताज़ा खबरें। पूरा ई-पेपर पढ़ने के लिए ऊपर वेब PDF मोड का उपयोग करें।'}
                         </p>
                       </div>
 
@@ -594,7 +594,7 @@ export const EpaperReadPage: React.FC = () => {
                       <div className="grid grid-cols-2 gap-4 text-[10px] font-devanagari text-neutral-600 leading-relaxed">
                         <div className="space-y-1.5">
                           <p className="font-bold text-black border-b border-neutral-300 pb-0.5">विशेष संपादकीय</p>
-                          <p>दैनिक चित्रकूट ज्योति के डिजिटल संस्करण में आपका स्वागत है। सभी पेज उच्च गुणवत्ता में उपलब्ध हैं।</p>
+                          <p>न्यूज़ पनियरा के डिजिटल संस्करण में आपका स्वागत है। सभी पेज उच्च गुणवत्ता में उपलब्ध हैं।</p>
                         </div>
                         <div className="space-y-1.5">
                           <p className="font-bold text-black border-b border-neutral-300 pb-0.5">नगर हलचल</p>

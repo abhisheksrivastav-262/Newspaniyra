@@ -48,7 +48,7 @@ export const EpaperPage: React.FC = () => {
 
   const handleShare = (paper: DbEpaper) => {
     const url = `${window.location.origin}/epaper/read/${paper.id}`;
-    const text = `📰 दैनिक चित्रकूट ज्योति ई-पेपर (${paper.edition_date})\n${paper.title}\nयहाँ ऑनलाइन पूरा अखबार पढ़ें: ${url}`;
+    const text = `📰 न्यूज़ पनियरा ई-पेपर (${paper.edition_date})\n${paper.title}\nयहाँ ऑनलाइन पूरा अखबार पढ़ें: ${url}`;
     if (navigator.share) {
       navigator.share({ title: paper.title, text, url }).catch(() => {});
     } else {
@@ -69,7 +69,7 @@ export const EpaperPage: React.FC = () => {
               </div>
               <div>
                 <span className="text-xl sm:text-2xl font-black tracking-tight text-[#8B0000] dark:text-red-500 font-devanagari block leading-none">
-                  चित्रकूट ज्योति
+                  न्यूज़ पनियरा
                 </span>
                 <span className="text-[10px] font-black tracking-widest text-neutral-500 dark:text-neutral-400 uppercase font-mono">
                   Digital E-Paper Portal
@@ -154,10 +154,10 @@ export const EpaperPage: React.FC = () => {
               <span>डिजिटल ई-पेपर संस्करण • Digital Replica</span>
             </div>
             <h1 className="text-2xl sm:text-4xl font-black tracking-tight font-devanagari">
-              दैनिक चित्रकूट ज्योति ई-पेपर
+              न्यूज़ पनियरा ई-पेपर
             </h1>
             <p className="text-xs sm:text-sm text-neutral-200 font-devanagari leading-relaxed">
-              सत्य, साहस और सरोकार • चित्रकूट धाम, सतना, रीवा, भोपाल एवं संपूर्ण मध्यभारत का डिजिटल ई-पेपर।
+              न्यूज़ पनियरा • पनियरा, महराजगंज, उत्तर प्रदेश और भिलाई, दुर्ग, छत्तीसगढ़ की खबरें।
             </p>
           </div>
         </div>

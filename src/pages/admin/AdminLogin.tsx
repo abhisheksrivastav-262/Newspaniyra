@@ -39,9 +39,9 @@ export const AdminLogin: React.FC = () => {
       <div className="hidden lg:flex flex-1 bg-gradient-to-br from-[#8B0000] via-[#700000] to-[#4c0000] text-white p-10 flex-col justify-between relative overflow-hidden border-r border-red-900 shadow-2xl">
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <img src="/assets/logo.jpg" alt="Logo" className="h-12 w-auto rounded-xl bg-white p-1.5 shadow" />
+            <img src="/assets/news-paniyara.png" alt="Logo" className="h-12 w-auto rounded-xl bg-white p-1.5 shadow" />
             <div>
-              <p className="text-xs text-amber-300 font-bold tracking-widest uppercase font-mono">न्यूज़रूम CMS • भोपाल</p>
+              <p className="text-xs text-amber-300 font-bold tracking-widest uppercase font-mono">न्यूज़रूम CMS • पनियरा / भिलाई</p>
               <p className="text-[11px] text-red-200">एडमिनिस्ट्रेटर नियंत्रण कक्ष</p>
             </div>
           </div>
@@ -58,7 +58,7 @@ export const AdminLogin: React.FC = () => {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md">
           <div className="lg:hidden flex items-center gap-3 justify-center mb-6">
-            <img src="/assets/logo.jpg" alt="Logo" className="h-14 w-auto rounded-xl border border-red-200 bg-white p-1 shadow" />
+            <img src="/assets/news-paniyara.png" alt="Logo" className="h-14 w-auto rounded-xl border border-red-200 bg-white p-1 shadow" />
           </div>
 
           <div className="bg-white rounded-2xl border-2 border-red-100 shadow-xl p-6 sm:p-8">

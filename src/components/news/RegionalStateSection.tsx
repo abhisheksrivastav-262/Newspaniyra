@@ -9,7 +9,8 @@ const statesData = [
   { id: 'maharashtra', name: 'Maharashtra', cities: ['Mumbai', 'Pune', 'Nagpur', 'Thane', 'Nashik'] },
   { id: 'delhi', name: 'Delhi NCR', cities: ['New Delhi', 'Noida', 'Gurugram', 'Faridabad'] },
   { id: 'rajasthan', name: 'Rajasthan', cities: ['Jaipur', 'Jodhpur', 'Udaipur', 'Kota'] },
-  { id: 'uttar-pradesh', name: 'Uttar Pradesh', cities: ['Lucknow', 'Varanasi', 'Kanpur', 'Noida'] },
+  { id: 'uttar-pradesh', name: 'Uttar Pradesh', cities: ['Paniyara', 'Maharajganj', 'Gorakhpur', 'Lucknow'] },
+  { id: 'chhattisgarh', name: 'Chhattisgarh', cities: ['Bhilai', 'Durg', 'Raipur', 'Bilaspur'] },
   { id: 'karnataka', name: 'Karnataka', cities: ['Bengaluru', 'Mysuru', 'Mangaluru', 'Hubballi'] },
   { id: 'tamil-nadu', name: 'Tamil Nadu', cities: ['Chennai', 'Coimbatore', 'Madurai', 'Trichy'] },
   { id: 'west-bengal', name: 'West Bengal', cities: ['Kolkata', 'Howrah', 'Siliguri', 'Durgapur'] },
@@ -18,7 +19,7 @@ const statesData = [
 
 export const RegionalStateSection: React.FC = () => {
   const { articles } = useNews();
-  const [activeStateId, setActiveStateId] = useState('gujarat');
+  const [activeStateId, setActiveStateId] = useState('uttar-pradesh');
 
   const selectedState = statesData.find(s => s.id === activeStateId) || statesData[0];
 
@@ -72,7 +73,7 @@ export const RegionalStateSection: React.FC = () => {
       <div className="flex items-center space-x-2 mb-6 bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs">
         <span className="font-bold text-slate-500 uppercase text-[10px] shrink-0 flex items-center space-x-1">
           <Building2 className="w-3.5 h-3.5 text-red-700" />
-          <span>Major Cities:</span>
+          <span>News Areas:</span>
         </span>
         <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar">
           {selectedState.cities.map(city => (

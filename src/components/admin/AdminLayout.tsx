@@ -51,7 +51,7 @@ export const AdminLayout: React.FC<{children: React.ReactNode}> = ({ children })
       {/* Sidebar - Solid Rich Crimson Red Theme */}
       <aside className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#8B0000] text-white flex flex-col border-r border-[#700000] transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} shadow-2xl`}>
         <div className="p-3.5 border-b border-[#700000] flex items-center justify-between gap-2 bg-[#5e0000]">
-          <img src="/assets/logo.jpg" alt="Logo" className="h-11 w-auto rounded-lg bg-white p-1 shadow" />
+          <img src="/assets/news-paniyara.png" alt="Logo" className="h-11 w-auto rounded-lg bg-white p-1 shadow" />
           <button onClick={()=>setMobileOpen(false)} className="lg:hidden p-1.5 hover:bg-[#700000] text-white rounded-lg"><X className="w-5 h-5" /></button>
         </div>
 

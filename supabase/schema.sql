@@ -385,7 +385,7 @@ create policy "Auth write epapers" on storage.objects for insert with check (buc
 -- SEED: default categories (Hindi news)
 insert into public.categories (name, name_hi, slug, description, display_order) values
 ('National & World','देश-विदेश','desh-videsh','National and international news',1),
-('State','प्रदेश','pradesh','Madhya Pradesh and Chitrakoot',2),
+('State','प्रदेश','pradesh','Local reporting from Paniyara, Maharajganj, Uttar Pradesh and Bhilai, Durg, Chhattisgarh',2),
 ('Sports','खेल','khel','Cricket and sports',3),
 ('Spiritual','धर्म','dharm','Dharma and religion',4),
 ('Entertainment','मनोरंजन','manoranjan','Bollywood and entertainment',5),
@@ -401,21 +401,30 @@ insert into public.locations (name, name_hi, slug, type) values
 ('Chitrakoot','चित्रकूट','chitrakoot','district'),
 ('Bhopal','भोपाल','bhopal','city'),
 ('Rewa','रीवा','rewa','city'),
-('Satna','सतना','satna','city')
+('Satna','सतना','satna','city'),
+('Maharajganj','महराजगंज','maharajganj','district'),
+('Paniyara','पनियरा','paniyara','city'),
+('Chhattisgarh','छत्तीसगढ़','chhattisgarh','state'),
+('Durg','दुर्ग','durg','district'),
+('Bhilai','भिलाई','bhilai','city')
 on conflict (slug) do nothing;
 
 -- SEED: site settings
 insert into public.site_settings (key, value, description) values
-('site_name', '"Chitrakoot Jyoti"'::jsonb, 'Website name'),
-('site_name_hi', '"चित्रकूट ज्योति"'::jsonb, 'Hindi name'),
-('tagline', '"Daily News from Bhopal to Chitrakoot"'::jsonb, 'Tagline'),
-('logo_url', '"/assets/logo.jpg"'::jsonb, 'Logo'),
-('contact_email', '"chitrakootjyotinews@gmail.com"'::jsonb, 'Contact'),
-('contact_phone', '"8827294576, 8982635688"'::jsonb, 'Phone'),
-('editor_name', '"Rajkumar Soni"'::jsonb, 'Editor'),
-('editor_name_hi', '"राजकुमार सोनी"'::jsonb, 'Editor Hindi'),
-('address', '"Bhopal (MP)"'::jsonb, 'Address')
-on conflict (key) do nothing;
+('site_name', '"News Paniyara"'::jsonb, 'Website name'),
+('site_name_hi', '"न्यूज़ पनियरा"'::jsonb, 'Hindi name'),
+('tagline', '"सच खबर, सबके लिए"'::jsonb, 'Tagline'),
+('logo_url', '"/assets/news-paniyara.png"'::jsonb, 'Logo'),
+('contact_phone', '"9415117553"'::jsonb, 'Phone'),
+('whatsapp', '"+919415117553"'::jsonb, 'WhatsApp'),
+('editor_name', '"ABARAT ALI"'::jsonb, 'Contact person'),
+('editor_name_hi', '"ABARAT ALI"'::jsonb, 'Contact person'),
+('address', '"सेक्टर 7, सड़क नंबर 22A, क्वार्टर नंबर 1A, भिलाई, दुर्ग, छत्तीसगढ़"'::jsonb, 'Office 1'),
+('address_2', '"पनियरा बाजार, महराजगंज, उत्तर प्रदेश"'::jsonb, 'Office 2'),
+('seo_site_title', '"न्यूज़ पनियरा | News Paniyara | Latest Hindi News"'::jsonb, 'SEO title'),
+('seo_site_description', '"न्यूज़ पनियरा – पनियरा, महराजगंज, उत्तर प्रदेश, भिलाई, दुर्ग, छत्तीसगढ़ एवं देश-दुनिया की ताज़ा खबरें।"'::jsonb, 'SEO description'),
+('favicon_url', '"/assets/news-paniyara.png"'::jsonb, 'Favicon')
+on conflict (key) do update set value = excluded.value, description = excluded.description;
 
 -- SEED: homepage sections
 insert into public.homepage_sections (title, title_hi, slug, section_type, layout_type, display_order, is_enabled) values

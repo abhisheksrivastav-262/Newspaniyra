@@ -5,8 +5,8 @@ import { MegaMenu } from './MegaMenu';
 import { Search, Sun, Moon, Menu, MapPin, ChevronDown, Newspaper, Sparkles, X } from 'lucide-react';
 import { getT } from '../../lib/i18n';
 
-const citiesHi = ['भोपाल', 'इंदौर', 'जबलपुर', 'ग्वालियर', 'सतना', 'रीवा', 'चित्रकूट', 'सागर', 'हरदा', 'विदिशा', 'नरसिंहपुर'];
-const citiesEn = ['Bhopal', 'Indore', 'Jabalpur', 'Gwalior', 'Satna', 'Rewa', 'Chitrakoot', 'Sagar', 'Harda', 'Vidisha', 'Narsinghpur'];
+const citiesHi = ['पनियरा', 'महराजगंज', 'भिलाई', 'दुर्ग', 'लखनऊ', 'गोरखपुर'];
+const citiesEn = ['Paniyara', 'Maharajganj', 'Bhilai', 'Durg', 'Lucknow', 'Gorakhpur'];
 
 export const GlobalHeader: React.FC = () => {
   const { theme, toggleTheme, setIsSearchOpen, language, setLanguage } = useNews();
@@ -18,11 +18,17 @@ export const GlobalHeader: React.FC = () => {
   const [isPradeshOpen, setIsPradeshOpen] = useState(false);
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const [mobilePradeshOpen, setMobilePradeshOpen] = useState(false);
+  const [today, setToday] = useState(() => new Date());
 
   const pradeshRef = useRef<HTMLDivElement>(null);
   const bhavishyaRef = useRef<HTMLDivElement>(null);
 
   const location = useLocation();
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setToday(new Date()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Close dropdowns on outside click
   useEffect(() => {
@@ -38,11 +44,20 @@ export const GlobalHeader: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const currentDate = new Date().toLocaleDateString(language === 'en' ? 'en-IN' : 'hi-IN', {
+  const dateLocale = language === 'en' ? 'en-IN' : 'hi-IN';
+  const currentDate = today.toLocaleDateString(dateLocale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-    year: 'numeric'
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata'
+  });
+  const compactDate = today.toLocaleDateString(dateLocale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata'
   });
 
   const mainCategories = [
@@ -65,13 +80,13 @@ export const GlobalHeader: React.FC = () => {
   ];
 
   return (
-    <header className="bg-white dark:bg-[#0B0F17] text-[#111827] dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 transition-colors">
+    <header className="bg-white dark:bg-[#0B0F17] text-[#111827] dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 transition-colors sticky top-0 z-40">
       {/* TOP BAR */}
       <div className="bg-[#8B0000] dark:bg-[#7a0000] text-white text-[10px] sm:text-[11px] py-1.5 px-3 sm:px-4 font-sans-ui">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-4 shrink-1 min-w-0">
-            <span className="hidden sm:inline font-medium text-amber-100 truncate">{currentDate} • {language==='en'?'Bhopal':'भोपाल'}</span>
-            <span className="sm:hidden font-medium text-amber-100">{new Date().toLocaleDateString(language==='en'?'en-IN':'hi-IN', { day:'numeric', month:'short'})}</span>
+            <span className="hidden sm:inline font-medium text-amber-100 truncate">{currentDate} • {language==='en'?'Paniyara':'पनियरा'}</span>
+            <span className="sm:hidden shrink-0 whitespace-nowrap font-medium text-amber-100">{compactDate}</span>
             <div className="hidden md:flex items-center gap-1 text-amber-50">
               <MapPin className="w-3 h-3 shrink-0" />
               <select
@@ -96,14 +111,14 @@ export const GlobalHeader: React.FC = () => {
             <Link 
               to="/epaper" 
               className="flex items-center gap-1 font-black bg-white hover:bg-amber-100 text-[#8B0000] px-2.5 sm:px-3 py-1 rounded-full transition-all shadow-xs cursor-pointer text-[10px] sm:text-[11px]"
-              title="दैनिक चित्रकूट ज्योति ई-पेपर पढ़ें"
+              title="न्यूज़ पनियरा ई-पेपर पढ़ें"
             >
               <Newspaper className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#8B0000]" />
               <span>{t.header.epaper}</span>
             </Link>
 
-            <a href="tel:+918827294576" className="hidden lg:flex items-center gap-1 font-semibold text-amber-100 hover:text-white cursor-pointer">
-              📞 8827294576
+            <a href="tel:+919415117553" className="hidden lg:flex items-center gap-1 font-semibold text-amber-100 hover:text-white cursor-pointer">
+              📞 9415117553
             </a>
             
             <button onClick={toggleTheme} className="p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors cursor-pointer" title={theme === 'light' ? 'Dark' : 'Light'}>
@@ -122,62 +137,45 @@ export const GlobalHeader: React.FC = () => {
 
           {/* Master Logo Image Only */}
           <Link to="/" className="flex items-center shrink-0 group">
-            <img
-              src="/assets/logo.jpg"
-              alt="Logo"
-              className="h-14 sm:h-20 md:h-24 lg:h-28 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+              <img
+              src="/assets/news-paniyara.png"
+              alt="न्यूज़ पनियरा — सच खबर, सबके लिए"
+              className="h-12 sm:h-20 md:h-24 w-auto max-w-[70px] sm:max-w-[120px] object-contain transition-transform group-hover:scale-[1.02]"
             />
+            <span className="ml-1.5 sm:ml-3 min-w-0"><strong className="block text-[17px] sm:text-2xl leading-tight font-black text-[#102a56] font-devanagari whitespace-nowrap">न्यूज़ पनियरा</strong><small className="text-[8px] sm:text-xs font-bold tracking-wide text-[#8B0000] whitespace-nowrap">News Paniyara · सच खबर, सबके लिए</small></span>
           </Link>
 
           {/* Center Tagline & Establishment 2020 */}
           <div className="hidden lg:block text-center flex-1 px-4">
             <p className="font-devanagari text-[11px] text-neutral-700 dark:text-neutral-300 font-semibold italic leading-tight">
-              “वैचारिक, सकारात्मक, देश-दुनिया, क्राइम, धर्म, ज्योतिष, वास्तु, कैरियर, लाइफस्टाइल सहित विविध खबरें”
+              “सच खबर, सबके लिए”
             </p>
             <div className="flex items-center justify-center gap-2 mt-1.5 text-[11px] font-bold text-[#8B0000] dark:text-red-400 uppercase tracking-widest font-mono">
               <span className="bg-neutral-100 dark:bg-slate-800 px-2 py-0.5 rounded border border-neutral-300 dark:border-slate-700">
                 {language==='en' ? 'EST. 2020' : 'स्थापना : 2020'}
               </span>
               <span>•</span>
-              <span>RNI/MPHIN/2020/79309</span>
-              <span>•</span>
-              <span>{language==='en' ? 'Bhopal (M.P.)' : 'भोपाल'}</span>
+              <span>{language==='en' ? 'Paniyara · Bhilai' : 'पनियरा · भिलाई'}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="hidden md:flex items-center gap-2 bg-amber-50 dark:bg-slate-900 border border-amber-200 dark:border-slate-800 rounded-lg px-2.5 py-1.5">
-              <img src="/assets/founder.jpg" alt="editor" className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border-2 border-[#8B0000] shrink-0" />
-              <div className="text-left leading-tight">
-                <p className="text-xs font-bold font-devanagari text-slate-900 dark:text-slate-100">{language==='en'?'Rajkumar Soni':'राजकुमार सोनी'}</p>
-                <p className="text-[10px] text-[#8B0000] font-bold">{language==='en'?'Editor':'संपादक'} • {t.common.bhopalMP}</p>
-                <p className="text-[9px] text-slate-500">8827294576</p>
-              </div>
-            </div>
-            <button onClick={() => setIsSearchOpen(true)} className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-[#8B0000] hover:text-white transition-colors cursor-pointer" title={t.header.search}>
+          <button onClick={() => setIsSearchOpen(true)} className="p-2.5 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-[#8B0000] hover:text-white transition-colors cursor-pointer" title={t.header.search}>
               <Search className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        <div className="md:hidden mt-2 flex items-center justify-center gap-2 bg-amber-50 dark:bg-slate-900 border border-amber-200 dark:border-slate-800 rounded-lg px-3 py-2">
-          <img src="/assets/founder.jpg" alt="editor" className="w-8 h-8 rounded-full object-cover border-2 border-[#8B0000]" />
-          <div className="text-left">
-            <p className="text-xs font-bold font-devanagari">{language==='en'?'Rajkumar Soni (Editor)':'राजकुमार सोनी (संपादक)'}</p>
-            <p className="text-[10px] text-slate-600">{t.common.bhopalMP} • 8827294576 / 8982635688</p>
-          </div>
-          <a href="mailto:chitrakootjyotinews@gmail.com" className="ml-auto text-[9px] bg-[#8B0000] text-white px-2 py-1 rounded font-bold">{language==='en'?'Email':'मेल करें'}</a>
-        </div>
       </div>
 
       {/* PRIMARY NAV */}
-      <nav className="bg-[#8B0000] dark:bg-[#7a0000] text-white sticky top-0 z-40 shadow-md">
+      <nav className={`bg-[#8B0000] dark:bg-[#7a0000] text-white shadow-md ${isMobileNavOpen ? 'block' : 'hidden'} lg:block`}>
         <div className="max-w-7xl mx-auto px-2 sm:px-4 flex items-center relative">
           <button onClick={() => setIsMegaMenuOpen(!isMegaMenuOpen)} className="hidden lg:flex items-center gap-1.5 py-2.5 px-3 bg-[#5a0000] hover:bg-black font-bold text-xs uppercase tracking-wider shrink-0 mr-2 rounded cursor-pointer">
             <Menu className="w-4 h-4" /> {t.header.वर्ग}
           </button>
 
-          <div className={`flex items-center gap-1 py-1.5 flex-1 font-bold text-[13px] sm:text-sm overflow-visible ${language==='hi'?'font-devanagari':''}`}>
+          <div className={`hidden lg:flex items-center gap-1 py-1.5 flex-1 min-w-0 font-bold text-[13px] sm:text-sm overflow-x-auto xl:overflow-visible ${language==='hi'?'font-devanagari':''}`}>
             {/* Home */}
             <Link to="/" className={`px-2.5 sm:px-3 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer shrink-0 ${location.pathname === '/' ? 'bg-white text-[#8B0000] font-black' : 'hover:bg-white/20 text-white'}`}>
               {t.nav.home}
@@ -252,7 +250,7 @@ export const GlobalHeader: React.FC = () => {
                         onClick={() => setIsPradeshOpen(false)}
                         className="text-xs font-black text-[#8B0000] dark:text-amber-400 hover:underline font-devanagari block py-1"
                       >
-                        मध्यप्रदेश के सभी जिलों की खबरें देखें →
+                        उत्तर प्रदेश और छत्तीसगढ़ की खबरें देखें →
                       </Link>
                     </div>
                   </div>
@@ -406,7 +404,7 @@ export const GlobalHeader: React.FC = () => {
                 onClick={() => setMobilePradeshOpen(!mobilePradeshOpen)}
                 className="font-black text-xs text-[#8B0000] dark:text-red-400 flex items-center justify-between font-devanagari uppercase cursor-pointer"
               >
-                <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> प्रदेश (सभी 9 मुख्य शहर)</span>
+                <span className="flex items-center gap-1.5"><MapPin className="w-3.5 h-3.5" /> प्रदेश (पनियरा, महराजगंज, भिलाई, दुर्ग)</span>
                 <ChevronDown className={`w-4 h-4 transition-transform ${mobilePradeshOpen ? 'rotate-180' : ''}`} />
               </div>
 

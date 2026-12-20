@@ -48,7 +48,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [language, setLanguage] = useState<LanguageCode>(() => {
     const saved = localStorage.getItem('ir_lang') as LanguageCode | null;
-    // default to Hindi for Chitrakoot Jyoti
+    // Default to Hindi for News Paniyara
     if (saved === 'en' || saved === 'hi') return saved;
     return 'hi';
   });

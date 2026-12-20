@@ -122,7 +122,7 @@ export const ArticlesList: React.FC = () => {
                     <td className="p-3">
                       <div className="flex items-center gap-2.5">
                         <img
-                          src={a.hero_image_url || '/assets/logo.jpg'}
+                          src={a.hero_image_url || '/assets/news-paniyara.png'}
                           alt=""
                           className="w-14 h-10 object-cover rounded border-2 border-black shrink-0 bg-white"
                         />
