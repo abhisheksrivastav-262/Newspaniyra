@@ -103,7 +103,7 @@ export const EpaperThumbnail: React.FC<EpaperThumbnailProps> = ({
       {/* Newspaper Header */}
       <div className="border-b-2 border-neutral-900 dark:border-neutral-700 pb-2 text-center space-y-1">
         <div className="flex items-center justify-between text-[8px] font-bold text-neutral-500 font-mono border-b border-neutral-200 dark:border-slate-800 pb-0.5">
-          <span>{cityEdition || 'चित्रकूट संस्करण'}</span>
+          <span>{cityEdition || 'न्यूज़ पनियरा संस्करण'}</span>
           <span>{editionDate || 'दैनिक'}</span>
         </div>
         <div className="flex items-center justify-center gap-1.5 pt-0.5">

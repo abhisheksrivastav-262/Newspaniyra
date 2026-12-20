@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { mockArticles, mockLiveUpdates } from '../data/mockNewsData';
+import { mockArticles } from '../data/mockNewsData';
 import { Article, CategoryType, LanguageCode, LiveUpdate, UserProfile } from '../types';
-import { supabase } from '../lib/supabase';
+import { articlesService } from '../services/articles';
+import { locationsService } from '../services/locations';
 
 interface NewsContextType {
   theme: 'light' | 'dark';
@@ -9,6 +10,7 @@ interface NewsContextType {
   language: LanguageCode;
   setLanguage: (lang: LanguageCode) => void;
   articles: Article[];
+  articlesLoading: boolean;
   savedArticleIds: string[];
   toggleSaveArticle: (articleId: string) => void;
   isArticleSaved: (articleId: string) => boolean;
@@ -53,18 +55,8 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return 'hi';
   });
 
-  const [articles, setArticles] = useState<Article[]>(() => {
-    const localArticles = localStorage.getItem('ir_articles');
-    if (localArticles) {
-      try {
-        return JSON.parse(localArticles);
-      } catch (e) {
-        return mockArticles;
-      }
-    }
-    return mockArticles;
-  });
-  const [dbLoaded, setDbLoaded] = useState(false);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [articlesLoading,setArticlesLoading]=useState(true);
 
   const [savedArticleIds, setSavedArticleIds] = useState<string[]>(() => {
     const saved = localStorage.getItem('ir_saved');
@@ -94,64 +86,56 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('ir_saved', JSON.stringify(savedArticleIds));
   }, [savedArticleIds]);
 
+  // The public site and the editor read the same published articles.
   useEffect(() => {
-    localStorage.setItem('ir_articles', JSON.stringify(articles));
-  }, [articles]);
-
-  // Fetch published articles from Supabase (with localStorage fallback for admin integration)
-  useEffect(() => {
-    let cancelled = false;
-    const loadLocalFallback = () => {
+    let active = true;
+    let request = 0;
+    const refresh = async () => {
+      const current = ++request;
       try {
-        const raw = localStorage.getItem('cj_articles_db');
-        if (raw) {
-          const db = JSON.parse(raw);
-          if (db.length > 0) {
-            const mapped: Article[] = db.filter((r:any)=>r.status==='published').map((r:any) => ({
-              id: r.id, slug: r.slug, title: r.title, hindiTitle: r.title_hi || r.title,
-              subheadline: r.subheadline || r.excerpt || '', content: typeof r.content === 'string' ? [r.content] : r.content || [],
-              category: ((r.categories?.name as CategoryType) || 'India') as CategoryType,
-              subcategory: r.subcategory, state: r.state_id || undefined, city: r.city_id || undefined,
-              author: r.authors ? { id: r.authors.id, name: r.authors.name, role: 'Reporter', avatar: r.authors.avatar_url || 'https://placehold.co/100x100', bio: '' } : mockArticles[0].author,
-              publishedAt: r.published_at || r.created_at, readTimeMinutes: 4, heroImage: r.hero_image_url || 'https://placehold.co/800x450', imageCaption: r.hero_image_caption || '',
-              isBreaking: r.is_breaking, isLeadHero: r.is_lead, isTrending: r.is_trending, isExclusive: r.is_exclusive, tags: [], viewsCount: r.views_count || 0, commentsCount: 0, sharesCount: 0,
-            }));
-            if (mapped.length > 0 && !cancelled) { setArticles(mapped); setDbLoaded(true); return true; }
-          }
-        }
-      } catch {}
-      return false;
+        const [{ data }, locations] = await Promise.all([
+          articlesService.list({ status: 'published' }),
+          locationsService.list().catch(() => [])
+        ]);
+        if (!active || current !== request) return;
+        const location = (id?: string) => {
+          const row = locations.find(l => l.id === id);
+          return row?.name_hi || row?.name;
+        };
+        setArticles(data.filter(r => !(r as any).is_demo && !/^\s*\[(DEMO|डेमो)/i.test(r.title)).map(r => ({
+          id: r.id, slug: r.slug, title: r.title, hindiTitle: r.title_hi || r.title,
+          subheadline: r.subheadline || r.excerpt || '',
+          content: typeof r.content === 'string' ? [r.content] : r.content,
+          category: (r.categories?.name || 'India') as CategoryType,
+          subcategory: r.subcategory, state: location(r.state_id), city: location(r.city_id),
+          author: r.authors
+            ? { id: r.authors.id, name: r.authors.name, role: 'Reporter', avatar: r.authors.avatar_url || '/assets/news-paniyara.png', bio: '' }
+            : mockArticles[0].author,
+          publishedAt: r.published_at || r.created_at, readTimeMinutes: 3,
+          heroImage: r.hero_image_url || '', imageCaption: r.hero_image_caption || '',
+          sourceName: r.source_name, sourceUrl: r.source_url,
+          previousSlugs:r.previous_slugs || [], seoTitle:r.seo_title, seoDescription:r.seo_description, seoKeywords:r.seo_keywords,
+          isFlash: r.is_flash, isFeatured: r.is_featured, additionalImages: r.additional_images || [], videoUrl: r.video_url,
+          isBreaking: r.is_breaking, isLeadHero: r.is_lead, isTrending: r.is_trending,
+          isExclusive: r.is_exclusive, tags: r.tags || [], viewsCount: r.views_count || 0, commentsCount: 0, sharesCount: 0
+        })));
+      } catch (error) { console.error('Unable to load articles', error); }
+      finally { if(active && current===request) setArticlesLoading(false); }
     };
-    (async () => {
-      try {
-        const { data, error } = await supabase
-          .from('articles')
-          .select('*, categories(id,name,name_hi,slug), authors(id,name,slug,avatar_url)')
-          .eq('status', 'published')
-          .order('published_at', { ascending: false })
-          .limit(50);
-        if (!cancelled && !error && data && data.length > 0) {
-          const mapped: Article[] = (data as any[]).map((r) => ({
-            id: r.id, slug: r.slug, title: r.title, hindiTitle: r.title_hi || r.title,
-            subheadline: r.subheadline || r.excerpt || '', content: typeof r.content === 'string' ? [r.content] : r.content || [],
-            category: ((r.categories?.name as CategoryType) || 'India') as CategoryType,
-            subcategory: r.subcategory, state: r.state_id || undefined, city: r.city_id || undefined,
-            author: r.authors ? { id: r.authors.id, name: r.authors.name, role: 'Reporter', avatar: r.authors.avatar_url || 'https://placehold.co/100x100', bio: '' } : mockArticles[0].author,
-            publishedAt: r.published_at || r.created_at, readTimeMinutes: 4, heroImage: r.hero_image_url || 'https://placehold.co/800x450', imageCaption: r.hero_image_caption || '',
-            isBreaking: r.is_breaking, isLeadHero: r.is_lead, isTrending: r.is_trending, isExclusive: r.is_exclusive, tags: [], viewsCount: r.views_count || 0, commentsCount: 0, sharesCount: 0,
-          }));
-          setArticles(mapped);
-          setDbLoaded(true);
-        } else {
-          loadLocalFallback();
-        }
-      } catch { loadLocalFallback(); }
-    })();
-    // poll localStorage for admin live updates (same browser)
-    const iv = setInterval(()=>{ if(!cancelled) loadLocalFallback(); }, 1500);
-    const onStorage = (e: StorageEvent)=>{ if(e.key==='cj_articles_db' || e.key==='ir_articles') loadLocalFallback(); };
-    window.addEventListener('storage', onStorage);
-    return () => { cancelled = true; clearInterval(iv); window.removeEventListener('storage', onStorage); };
+    refresh();
+    const interval=window.setInterval(refresh,30000);
+    window.addEventListener('focus',refresh);
+    window.addEventListener('news-updated', refresh);
+    window.addEventListener('locations-updated', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      window.removeEventListener('focus',refresh);
+      window.removeEventListener('news-updated', refresh);
+      window.removeEventListener('locations-updated', refresh);
+      window.removeEventListener('storage', refresh);
+    };
   }, []);
 
   const toggleTheme = () => {
@@ -216,6 +200,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
         language,
         setLanguage,
         articles,
+        articlesLoading,
         savedArticleIds,
         toggleSaveArticle,
         isArticleSaved,
@@ -225,7 +210,12 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsSearchOpen,
         fontSize,
         setFontSize,
-        liveUpdates: mockLiveUpdates,
+        liveUpdates: articles.map(a => ({
+          id: 'live-' + a.id,
+          timestamp: new Date(a.publishedAt).toLocaleString('hi-IN', { timeZone: 'Asia/Kolkata' }),
+          timeAgo: '', title: a.hindiTitle || a.title, body: a.subheadline,
+          isKeyDevelopment: a.isBreaking, authorName: a.author.name, category: a.category
+        })),
         userProfile: initialProfile,
         addArticle,
         updateArticle,

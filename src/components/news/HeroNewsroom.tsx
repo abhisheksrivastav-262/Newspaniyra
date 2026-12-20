@@ -9,9 +9,8 @@ export const HeroNewsroom: React.FC = () => {
 
   // Find lead hero story or fallback to first article
   const leadStory = articles.find(a => a.isLeadHero) || articles[0];
-  const secondaryStories = articles.filter(a => a.id !== leadStory.id).slice(0, 4);
-
   if (!leadStory) return null;
+  const secondaryStories = articles.filter(a => a.id !== leadStory.id).slice(0, 4);
 
   return (
     <section className="mb-10">

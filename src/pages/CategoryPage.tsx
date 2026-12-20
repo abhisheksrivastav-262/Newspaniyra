@@ -44,7 +44,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ defaultCategory }) =
       const inTitle = (a.hindiTitle || a.title || '').toLowerCase().includes(cityKey);
       const inCity = (a.city || '').toLowerCase().includes(cityKey);
       const inContent = a.content?.some(c => c.toLowerCase().includes(cityKey));
-      if (inTitle || inCity || inContent) return true;
+      if (!inTitle && !inCity && !inContent) return false;
     }
 
     if (!rawSlug || catKey === 'latest' || catKey === 'search') return true;
@@ -67,7 +67,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ defaultCategory }) =
     return false;
   });
 
-  const categoryArticles = matchedArticles.length >= 2 ? matchedArticles : [...matchedArticles, ...articles.filter(a => !matchedArticles.includes(a))].slice(0, 6);
+  const categoryArticles = matchedArticles;
   const sortedArticles = [...categoryArticles].sort((a, b) => sortBy === 'popular' ? b.viewsCount - a.viewsCount : new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
   const leadArticle = sortedArticles[0];
   const listArticles = sortedArticles.slice(1);
@@ -126,6 +126,7 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ defaultCategory }) =
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 space-y-6">
+          {!leadArticle && <p className="p-4 text-sm">इस श्रेणी में अभी कोई प्रकाशित खबर नहीं है।</p>}
           {leadArticle && <StoryCard article={leadArticle} variant="lead" />}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t">
             {listArticles.map(art => <StoryCard key={art.id} article={art} variant="standard" />)}

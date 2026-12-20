@@ -57,6 +57,16 @@ export interface Article {
   readTimeMinutes: number;
   heroImage: string;
   imageCaption: string;
+  sourceName?: string;
+  sourceUrl?: string;
+  isFlash?: boolean;
+  additionalImages?: string[];
+  videoUrl?: string;
+  isFeatured?: boolean;
+  previousSlugs?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
   isBreaking?: boolean;
   isLeadHero?: boolean;
   isTrending?: boolean;

@@ -252,7 +252,7 @@ export const EpaperManager: React.FC = () => {
         <div className="bg-white rounded-2xl border-2 border-black overflow-hidden shadow-sm">
           <div className="p-3.5 bg-black text-white font-black text-xs uppercase tracking-wider flex items-center justify-between font-devanagari">
             <span>प्रकाशित ई-पेपर सूची ({list.length})</span>
-            <span className="text-[11px] text-neutral-300 font-normal">Chitrakoot Jyoti Editions</span>
+            <span className="text-[11px] text-neutral-300 font-normal">News Paniyara Editions</span>
           </div>
 
           <table className="w-full text-xs">

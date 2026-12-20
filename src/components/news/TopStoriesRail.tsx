@@ -5,7 +5,14 @@ import { TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export const TopStoriesRail: React.FC = () => {
   const { articles } = useNews();
-  const topStories = articles.filter(a => a.isTrending || a.viewsCount > 30000).slice(0, 8);
+  // When analytics are unavailable, show the latest published stories without
+  // inventing a popularity ranking or view counts.
+  const topStories = articles
+    .filter(a => a.isTrending)
+    .slice(0, 8);
+  const stories = topStories.length ? topStories : [...articles]
+    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+    .slice(0, 8);
 
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
 
@@ -22,7 +29,7 @@ export const TopStoriesRail: React.FC = () => {
         <div className="flex items-center space-x-2">
           <TrendingUp className="w-5 h-5 text-red-800 dark:text-red-500" />
           <h2 className="font-serif-title font-black text-lg sm:text-xl uppercase tracking-tight text-slate-900 dark:text-slate-100">
-            TRENDING STORIES ACROSS INDIA
+            {topStories.length ? 'TRENDING STORIES ACROSS INDIA' : 'LATEST NEWS'}
           </h2>
         </div>
 
@@ -48,7 +55,7 @@ export const TopStoriesRail: React.FC = () => {
         ref={scrollContainerRef}
         className="flex space-x-4 overflow-x-auto no-scrollbar pb-2 snap-x snap-mandatory"
       >
-        {topStories.map(art => (
+        {stories.map(art => (
           <div key={art.id} className="w-72 sm:w-80 shrink-0 snap-start">
             <StoryCard article={art} variant="standard" />
           </div>

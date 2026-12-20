@@ -729,7 +729,7 @@ export const EpaperReadPage: React.FC = () => {
             <div className="grid grid-cols-2 gap-3 pt-2">
               <a
                 href={croppedImageUrl}
-                download={`Chitrakoot-Jyoti-Clipping-${epaper?.edition_date}-Page-${currentPage}.jpg`}
+                download={`News-Paniyara-Clipping-${epaper?.edition_date}-Page-${currentPage}.jpg`}
                 className="py-2.5 px-4 bg-white hover:bg-neutral-200 text-black font-black text-xs rounded-xl flex items-center justify-center gap-1.5 shadow transition-colors font-devanagari cursor-pointer"
               >
                 <Download className="w-4 h-4 text-red-600" />

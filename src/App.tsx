@@ -33,6 +33,7 @@ import { BhavishyaPage } from './pages/BhavishyaPage';
 import { AdminLogin } from './pages/admin/AdminLogin';
 import { Dashboard } from './pages/admin/Dashboard';
 import { ArticlesList } from './pages/admin/ArticlesList';
+import { ArticlePreview } from './pages/admin/ArticlePreview';
 import { ArticleEditor } from './pages/admin/ArticleEditor';
 import { MediaLibrary } from './pages/admin/MediaLibrary';
 import { CategoriesManager } from './pages/admin/CategoriesManager';
@@ -87,6 +88,7 @@ export default function App() {
               <Route path="articles" element={<ArticlesList />} />
               <Route path="articles/new" element={<ArticleEditor />} />
               <Route path="articles/:id/edit" element={<ArticleEditor />} />
+              <Route path="articles/:id/preview" element={<ArticlePreview />} />
               <Route path="categories" element={<CategoriesManager />} />
               <Route path="locations" element={<LocationsManager />} />
               <Route path="authors" element={<AuthorsManager />} />

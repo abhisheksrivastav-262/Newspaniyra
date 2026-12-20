@@ -1,4 +1,5 @@
 import React from 'react';
+import { FeaturedStories } from '../components/news/FeaturedStories';
 import { HeroNewsroom } from '../components/news/HeroNewsroom';
 import { TopStoriesRail } from '../components/news/TopStoriesRail';
 import { RegionalStateSection } from '../components/news/RegionalStateSection';
@@ -7,8 +8,7 @@ import { NewsletterCard } from '../components/common/NewsletterCard';
 import { AdvertisementSlot } from '../components/common/AdvertisementSlot';
 import { useNews } from '../context/NewsContext';
 import { Link } from 'react-router-dom';
-import { Video, CheckCircle2, ChevronRight, Activity, Sparkles } from 'lucide-react';
-import { mockVideoItems, mockFactChecks } from '../data/mockNewsData';
+import { ChevronRight, Activity, Sparkles } from 'lucide-react';
 import { getT } from '../lib/i18n';
 
 export const HomePage: React.FC = () => {
@@ -25,6 +25,7 @@ export const HomePage: React.FC = () => {
     <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
       <HeroNewsroom />
       <AdvertisementSlot type="billboard" />
+      <FeaturedStories />
       <TopStoriesRail />
 
       <section className="my-6 sm:my-8">
@@ -35,7 +36,7 @@ export const HomePage: React.FC = () => {
           <Link to="/pradesh" className="text-xs font-bold text-[#8B0000] flex items-center gap-1">{t.common.readMore} <ChevronRight className="w-3.5 h-3.5" /></Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {pradeshArticles.length ? pradeshArticles.map(art => <StoryCard key={art.id} article={art} variant="standard" />) : articles.slice(0,4).map(a => <StoryCard key={a.id} article={a} variant="standard" />)}
+          {pradeshArticles.map(art => <StoryCard key={art.id} article={art} variant="standard" />)}
         </div>
       </section>
 
@@ -59,7 +60,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      <section className="my-6 bg-slate-900 text-white p-4 rounded-xl">
+      {techArticles.length > 0 && <section className="my-6 bg-slate-900 text-white p-4 rounded-xl">
         <div className="flex items-center justify-between pb-2 mb-4 border-b border-white/10">
           <h2 className={`${isEn?'':'font-devanagari'} font-black text-lg flex items-center gap-2`}><Sparkles className="w-5 h-5 text-amber-400" /> {t.home.techDesk}</h2>
           <Link to="/tech" className="text-xs font-bold text-amber-300">{t.common.readMore} <ChevronRight className="w-3.5 h-3.5 inline" /></Link>
@@ -67,16 +68,12 @@ export const HomePage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {techArticles.concat(articles.filter(a=>a.category==='Technology').slice(0,2)).slice(0,4).map(art => <StoryCard key={art.id} article={art} variant="standard" />)}
         </div>
-      </section>
+      </section>}
 
       <section className="my-6">
         <div className="flex items-center justify-between pb-2 mb-4 border-b-2 border-[#8B0000]">
           <h2 className={`${isEn?'':'font-devanagari'} font-black text-lg flex items-center gap-2`}><Activity className="w-5 h-5 text-[#8B0000]" /> {t.home.khelTitle}</h2>
-          <Link to="/khel" className="text-xs font-bold text-[#8B0000]">{isEn?'View Score':'स्कोर देखें'} <ChevronRight className="w-3.5 h-3.5 inline" /></Link>
-        </div>
-        <div className="bg-[#111] text-white p-3 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-3 mb-4 text-sm">
-          <div><span className="bg-[#8B0000] px-2 py-0.5 rounded text-xs font-bold animate-pulse">{t.common.live}</span> <span className="font-bold ml-2">{isEn?'India vs Australia — 5th Test':'भारत vs ऑस्ट्रेलिया — 5वां टेस्ट'}</span><p className="text-xs text-slate-400">{isEn?'Day 5 • India won by 84 runs':'Day 5 • भारत 84 रन से जीता'}</p></div>
-          <div className="font-mono text-xs bg-white/10 px-3 py-1 rounded">IND 345 & 268/8 • AUS 345 & 183</div>
+          <Link to="/khel" className="text-xs font-bold text-[#8B0000]">{t.common.readMore} <ChevronRight className="w-3.5 h-3.5 inline" /></Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {khelArticles.map(art => <StoryCard key={art.id} article={art} variant="standard" />)}
@@ -107,39 +104,12 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      <section className="my-6 bg-slate-100 dark:bg-slate-900 p-4 rounded-xl border">
-        <div className="flex items-center justify-between pb-2 mb-4 border-b">
-          <h2 className={`${isEn?'':'font-devanagari'} font-black flex items-center gap-2`}><Video className="w-5 h-5 text-[#8B0000]" /> {t.home.videoNews}</h2>
-          <Link to="/videos" className="text-xs font-bold text-[#8B0000]">{isEn?'All videos':'सभी वीडियो'}</Link>
+      {vicharArticles.length > 0 && <section className="my-6 bg-white dark:bg-slate-900 p-4 rounded-xl border">
+        <div className="flex items-center justify-between pb-2 mb-3 border-b-2 border-[#8B0000]">
+          <h2 className={`${isEn?'':'font-devanagari'} font-black`}>{t.home.vicharTitle}</h2><Link to="/vichar" className="text-xs font-bold text-[#8B0000]">{t.common.readMore}</Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {mockVideoItems.map(vid => (
-            <div key={vid.id} className="bg-white dark:bg-slate-950 rounded-lg overflow-hidden border group">
-              <div className="relative aspect-video bg-black"><img src={vid.thumbnail} alt={vid.title} className="w-full h-full object-cover" /><div className="absolute inset-0 bg-black/30 flex items-center justify-center"><div className="w-10 h-10 rounded-full bg-[#8B0000]/90 text-white flex items-center justify-center">▶</div></div><span className="absolute bottom-1 right-1 bg-black/80 text-white text-[10px] px-1 rounded">{vid.duration}</span></div>
-              <div className="p-3"><p className={`${isEn?'':'font-devanagari'} font-bold text-sm line-clamp-2`}>{vid.title.replace('[DEMO VIDEO]','')}</p><p className="text-xs text-slate-500 line-clamp-1">{vid.description}</p></div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="my-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 bg-white dark:bg-slate-900 p-4 rounded-xl border">
-          <div className="flex items-center justify-between pb-2 mb-3 border-b-2 border-[#8B0000]">
-            <h2 className={`${isEn?'':'font-devanagari'} font-black`}>{t.home.vicharTitle}</h2><Link to="/vichar" className="text-xs font-bold text-[#8B0000]">{t.common.readMore}</Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{vicharArticles.map(a => <StoryCard key={a.id} article={a} variant="standard" />)}</div>
-        </div>
-        <div className="lg:col-span-4 bg-amber-50 border border-amber-200 p-4 rounded-xl">
-          <h3 className={`${isEn?'':'font-devanagari'} font-black text-sm flex items-center gap-2`}><CheckCircle2 className="w-5 h-5 text-[#8B0000]" /> {t.home.factCheck}</h3>
-          {mockFactChecks.map(fc => (
-            <div key={fc.id} className="bg-white p-3 rounded-lg border mt-3">
-              <span className="bg-[#8B0000] text-white text-[10px] font-bold px-2 py-0.5 rounded">{isEn?'Verdict:':'निर्णय:'} {fc.verdict}</span>
-              <p className={`${isEn?'':'font-devanagari'} font-bold text-sm mt-1`}>"{fc.claim}"</p><p className="text-xs text-slate-600 mt-1">{fc.explanation}</p>
-            </div>
-          ))}
-          <Link to="/fact-check" className="mt-3 block bg-slate-900 text-white text-center text-xs font-bold py-2 rounded">{isEn?'Submit claim':'दावा भेजें'}</Link>
-        </div>
-      </section>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{vicharArticles.map(a => <StoryCard key={a.id} article={a} variant="standard" />)}</div>
+      </section>}
 
       <NewsletterCard />
     </div>

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useNews } from '../context/NewsContext';
 import { AdvertisementSlot } from '../components/common/AdvertisementSlot';
+import { RichText } from '../components/news/RichText';
 import { StoryCard } from '../components/news/StoryCard';
 import { SocialShareButtons } from '../components/common/SocialShareButtons';
 import { 
@@ -13,7 +14,7 @@ export const ArticlePage: React.FC = () => {
   const { articleId } = useParams<{ articleId: string }>();
   const navigate = useNavigate();
   const { 
-    articles, 
+    articles, articlesLoading,
     toggleSaveArticle, 
     isArticleSaved, 
     fontSize, 
@@ -28,7 +29,22 @@ export const ArticlePage: React.FC = () => {
   const [likesCount, setLikesCount] = useState(142);
   const [hasLiked, setHasLiked] = useState(false);
 
-  const article = articles.find(a => a.id === articleId) || articles[0];
+  const article = articles.find(a => a.id === articleId || a.slug === articleId || a.previousSlugs?.includes(articleId || ''));
+  useEffect(()=>{
+    if(!article) return;
+    const oldTitle=document.title;
+    document.title=(article.seoTitle || article.hindiTitle || article.title)+' | News Paniyara';
+    const values:Record<string,string|undefined>={description:article.seoDescription,keywords:article.seoKeywords};
+    const previous=Object.entries(values).filter(([,v])=>v).map(([name,value])=>{
+      let meta=document.querySelector<HTMLMetaElement>('meta[name="'+name+'"]');
+      const created=!meta;
+      if(!meta) {meta=document.createElement('meta'); meta.name=name; document.head.appendChild(meta);}
+      const old=meta.content; meta.content=value!; return {meta,old,created};
+    });
+    return ()=>{document.title=oldTitle; for(const p of previous) {if(p.created) p.meta.remove(); else p.meta.content=p.old;}};
+  },[article?.id,article?.seoTitle,article?.seoDescription,article?.seoKeywords]);
+  if(articlesLoading) return <div className="p-8 text-center">खबर लोड हो रही है…</div>;
+
 
   if (!article) {
     return (
@@ -72,7 +88,7 @@ export const ArticlePage: React.FC = () => {
   };
 
   const relatedArticles = articles
-    .filter(a => a.id !== article.id && (a.category === article.category || a.state === article.state))
+    .filter(a => a.id !== article.id && (a.category === article.category || (!!article.state && a.state === article.state)))
     .slice(0, 3);
 
   const fontClass = 
@@ -120,13 +136,13 @@ export const ArticlePage: React.FC = () => {
           
           {/* Headline */}
           <h1 className="font-serif-title font-black text-2xl sm:text-4xl lg:text-5xl tracking-tight text-slate-900 dark:text-slate-100 leading-[1.12]">
-            {article.title}
+            {article.hindiTitle || article.title}
           </h1>
 
           {/* Hindi Title Translation if Available */}
-          {article.hindiTitle && (
+          {article.hindiTitle && article.hindiTitle !== article.title && (
             <p className="font-devanagari text-lg sm:text-xl font-semibold text-slate-600 dark:text-slate-300 mt-2">
-              {article.hindiTitle}
+              {article.title}
             </p>
           )}
 
@@ -237,20 +253,10 @@ export const ArticlePage: React.FC = () => {
           </div>
 
           {/* Hero Image & Caption */}
-          <figure className="my-6">
-            <div className="rounded-xl overflow-hidden bg-slate-950 aspect-[16/9] shadow-md">
-              <img
-                src={article.heroImage}
-                alt={article.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-            {article.imageCaption && (
-              <figcaption className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-sans-ui italic">
-                {article.imageCaption}
-              </figcaption>
-            )}
-          </figure>
+          {(article.heroImage || article.imageCaption) && <figure className="my-6">
+            {article.heroImage && <div className="rounded-xl overflow-hidden bg-slate-950 aspect-[16/9] shadow-md"><img src={article.heroImage} alt={article.imageCaption || article.title} className="w-full h-full object-cover" /></div>}
+            {article.imageCaption && <figcaption className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-sans-ui italic">{article.imageCaption}</figcaption>}
+          </figure>}
 
           {/* Key Points Info Box if Available */}
           {article.infoBox && (
@@ -278,7 +284,7 @@ export const ArticlePage: React.FC = () => {
 
               return (
                 <React.Fragment key={index}>
-                  <p className="leading-relaxed">{paragraph}</p>
+                  <RichText text={paragraph} />
                   
                   {showPullQuote && (
                     <blockquote className="my-8 p-6 bg-slate-100 dark:bg-slate-900 rounded-xl border-l-4 border-amber-500 font-serif-title font-bold text-lg sm:text-xl text-slate-800 dark:text-slate-200 italic shadow-sm">
@@ -289,6 +295,10 @@ export const ArticlePage: React.FC = () => {
               );
             })}
           </div>
+
+          {!!article.additionalImages?.length && <div className="grid sm:grid-cols-2 gap-3 my-6">{article.additionalImages.map((url,i)=><img key={i} src={url} alt={article.title} className="rounded-xl w-full"/> )}</div>}
+          {article.videoUrl && <p className="my-4"><a href={article.videoUrl} target="_blank" rel="noopener noreferrer" className="text-red-800 underline">संबंधित वीडियो देखें</a></p>}
+          {article.sourceName && article.sourceUrl && <aside className="mt-6 border-l-4 border-[#d52f27] bg-slate-50 dark:bg-slate-900 p-4 text-sm"><span className="font-devanagari font-bold">स्रोत: </span><a href={article.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#b4231b] underline underline-offset-2">{article.sourceName} की मूल रिपोर्ट</a></aside>}
 
           {/* Tags Chips */}
           <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2">
@@ -441,7 +451,7 @@ export const ArticlePage: React.FC = () => {
               Read Today’s Printed Newspaper
             </h4>
             <p className="text-xs text-slate-300 mt-1">
-              Access the exact replica of Chitrakoot Jyoti print editions on your phone or tablet.
+              Access the exact replica of News Paniyara print editions on your phone or tablet.
             </p>
             <Link
               to="/epaper"

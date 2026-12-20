@@ -7,6 +7,13 @@ const navGroups = [
   { label: 'अवलोकन', items: [{ icon: LayoutDashboard, label: 'डैशबोर्ड', path: '/admin' }] },
   { label: 'लेख एवं खबरें', items: [
     { icon: FileText, label: 'सभी लेख / खबरें', path: '/admin/articles' },
+    { icon: FileText, label: 'नई खबर', path: '/admin/articles/new' },
+    { icon: FileText, label: 'प्रकाशित खबरें', path: '/admin/articles?status=published' },
+    { icon: FileText, label: 'ब्रेकिंग खबरें', path: '/admin/articles?flag=is_breaking' },
+    { icon: FileText, label: 'फ्लैश खबरें', path: '/admin/articles?flag=is_flash' },
+    { icon: FileText, label: 'फीचर्ड खबरें', path: '/admin/articles?flag=is_featured' },
+    { icon: FileText, label: 'ट्रेंडिंग खबरें', path: '/admin/articles?flag=is_trending' },
+    { icon: FileText, label: 'ट्रैश', path: '/admin/articles?trash=1' },
     { icon: FileText, label: 'ड्राफ्ट लेख', path: '/admin/articles?status=draft' },
     { icon: FileText, label: 'शेड्यूल्ड लेख', path: '/admin/articles?status=scheduled' },
     { icon: Layers, label: 'कैटेगरी श्रेणियाँ', path: '/admin/categories' },
@@ -61,7 +68,7 @@ export const AdminLayout: React.FC<{children: React.ReactNode}> = ({ children })
               <p className="text-[10px] font-black tracking-wider text-amber-200/90 px-2.5 mb-1.5 uppercase font-devanagari">{g.label}</p>
               <div className="space-y-1">
                 {g.items.map(it=>{
-                  const active = loc.pathname === it.path || (it.path!=='/admin' && loc.pathname.startsWith(it.path));
+                  const active = it.path.includes('?') ? loc.pathname+loc.search===it.path : loc.pathname===it.path && !loc.search;
                   const Icon = it.icon;
                   return (
                     <Link

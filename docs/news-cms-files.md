@@ -1,0 +1,48 @@
+# Workspace changes
+
+Files changed in the workspace, including changes from the preceding news update.
+
+- `docs/news-cms.md`
+- `public/assets/news-paniyara.png`
+- `scripts/check-news-local.mjs`
+- `src/App.tsx`
+- `src/components/admin/AdminLayout.tsx`
+- `src/components/admin/RichEditor.tsx`
+- `src/components/common/BreakingTicker.tsx`
+- `src/components/epaper/EpaperThumbnail.tsx`
+- `src/components/news/FeaturedStories.tsx`
+- `src/components/news/HeroNewsroom.tsx`
+- `src/components/news/RegionalStateSection.tsx`
+- `src/components/news/RichText.tsx`
+- `src/components/news/StoryCard.tsx`
+- `src/components/news/TopStoriesRail.tsx`
+- `src/context/NewsContext.tsx`
+- `src/data/mockNewsData.ts`
+- `src/hooks/useLocations.ts`
+- `src/pages/ArticlePage.tsx`
+- `src/pages/AuthorDetailPage.tsx`
+- `src/pages/AuthorsPage.tsx`
+- `src/pages/CategoryPage.tsx`
+- `src/pages/CityPage.tsx`
+- `src/pages/EpaperPage.tsx`
+- `src/pages/EpaperReadPage.tsx`
+- `src/pages/HomePage.tsx`
+- `src/pages/LivePage.tsx`
+- `src/pages/PhotosPage.tsx`
+- `src/pages/StatePage.tsx`
+- `src/pages/VideosPage.tsx`
+- `src/pages/WebStoriesPage.tsx`
+- `src/pages/admin/ArticleEditor.tsx`
+- `src/pages/admin/ArticlePreview.tsx`
+- `src/pages/admin/ArticlesList.tsx`
+- `src/pages/admin/BreakingManager.tsx`
+- `src/pages/admin/Dashboard.tsx`
+- `src/pages/admin/EpaperManager.tsx`
+- `src/services/articles.ts`
+- `src/services/editorOptions.ts`
+- `src/services/locations.ts`
+- `src/services/newsDatabase.ts`
+- `src/types.ts`
+- `supabase/migration_news_admin.sql`
+- `supabase/migration_news_cms.sql`
+- `supabase/news_cms_audit.sql`

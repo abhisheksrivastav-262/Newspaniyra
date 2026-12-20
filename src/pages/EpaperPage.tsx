@@ -257,7 +257,7 @@ export const EpaperPage: React.FC = () => {
                     </div>
 
                     <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 font-devanagari leading-relaxed max-w-2xl">
-                      {featured.description || 'चित्रकूट धाम, विंध्य अंचल एवं मध्यभारत का प्रतिष्ठित डिजिटल ई-पेपर। उच्च गुणवत्ता डिजिटल संस्करण को मोबाइल एवं कंप्यूटर पर ज़ूम और कतरन (Crop) सुविधा के साथ पढ़ें।'}
+                      {featured.description || 'न्यूज़ पनियरा का डिजिटल ई-पेपर। उच्च गुणवत्ता डिजिटल संस्करण को मोबाइल एवं कंप्यूटर पर ज़ूम और कतरन (Crop) सुविधा के साथ पढ़ें।'}
                     </p>
 
                     {/* Action Buttons */}
