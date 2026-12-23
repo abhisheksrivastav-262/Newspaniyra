@@ -1,13 +1,15 @@
 import React from 'react';
+import { usePublicNews } from '../hooks/usePublicNews';
+import { NewsError, NewsSkeleton } from '../components/news/NewsLoading';
 import { useNews } from '../context/NewsContext';
 import { StoryCard } from '../components/news/StoryCard';
 import { Bookmark, User, Settings, ShieldCheck, Mail, Bell, Key, ExternalLink, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const ProfilePage: React.FC = () => {
-  const { savedArticleIds, articles, userProfile } = useNews();
-
-  const savedList = articles.filter(a => savedArticleIds.includes(a.id));
+  const { savedArticleIds, userProfile } = useNews();
+  const savedFeed=usePublicNews({section:"latest",ids:savedArticleIds.join(","),limit:20},savedArticleIds.length>0);
+  const savedList=savedFeed.articles;
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
@@ -61,7 +63,8 @@ export const ProfilePage: React.FC = () => {
             </h2>
           </div>
 
-          {savedList.length === 0 ? (
+          {savedFeed.loading && <NewsSkeleton/>}{savedFeed.error && <NewsError retry={savedFeed.retry}/>}
+          {!savedFeed.loading && !savedFeed.error && savedList.length === 0 ? (
             <div className="bg-slate-50 dark:bg-slate-900 p-8 text-center rounded-xl border border-slate-200 dark:border-slate-800">
               <Bookmark className="w-10 h-10 text-slate-400 mx-auto mb-2" />
               <h3 className="font-serif-title font-bold text-lg text-slate-800 dark:text-slate-200">
@@ -81,6 +84,7 @@ export const ProfilePage: React.FC = () => {
               ))}
             </div>
           )}
+          {savedFeed.hasMore && <button onClick={savedFeed.loadMore} disabled={savedFeed.moreLoading} className="mt-4 rounded-full bg-red-900 text-white px-4 py-2">और खबरें देखें</button>}
         </div>
 
         {/* Account Settings & Credentials Sidebar (4 cols) */}

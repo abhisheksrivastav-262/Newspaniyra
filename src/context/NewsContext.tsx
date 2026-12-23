@@ -1,8 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { mockArticles } from '../data/mockNewsData';
+import { usePublicNews } from '../hooks/usePublicNews';
+import { useLocation } from 'react-router-dom';
 import { Article, CategoryType, LanguageCode, LiveUpdate, UserProfile } from '../types';
-import { articlesService } from '../services/articles';
-import { locationsService } from '../services/locations';
 
 interface NewsContextType {
   theme: 'light' | 'dark';
@@ -11,6 +10,7 @@ interface NewsContextType {
   setLanguage: (lang: LanguageCode) => void;
   articles: Article[];
   articlesLoading: boolean;
+  newsError: boolean; retryNews: () => void; hasMoreNews:boolean; loadMoreNews:()=>void; moreNewsLoading:boolean;
   savedArticleIds: string[];
   toggleSaveArticle: (articleId: string) => void;
   isArticleSaved: (articleId: string) => boolean;
@@ -56,7 +56,10 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [articles, setArticles] = useState<Article[]>([]);
-  const [articlesLoading,setArticlesLoading]=useState(true);
+  const {pathname}=useLocation();
+  const feed=usePublicNews({section:'home',limit:16},pathname==='/');
+  const articlesLoading=feed.loading;
+  useEffect(()=>setArticles(feed.articles),[feed.articles]);
 
   const [savedArticleIds, setSavedArticleIds] = useState<string[]>(() => {
     const saved = localStorage.getItem('ir_saved');
@@ -85,58 +88,6 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     localStorage.setItem('ir_saved', JSON.stringify(savedArticleIds));
   }, [savedArticleIds]);
-
-  // The public site and the editor read the same published articles.
-  useEffect(() => {
-    let active = true;
-    let request = 0;
-    const refresh = async () => {
-      const current = ++request;
-      try {
-        const [{ data }, locations] = await Promise.all([
-          articlesService.list({ status: 'published' }),
-          locationsService.list().catch(() => [])
-        ]);
-        if (!active || current !== request) return;
-        const location = (id?: string) => {
-          const row = locations.find(l => l.id === id);
-          return row?.name_hi || row?.name;
-        };
-        setArticles(data.filter(r => !(r as any).is_demo && !/^\s*\[(DEMO|डेमो)/i.test(r.title)).map(r => ({
-          id: r.id, slug: r.slug, title: r.title, hindiTitle: r.title_hi || r.title,
-          subheadline: r.subheadline || r.excerpt || '',
-          content: typeof r.content === 'string' ? [r.content] : r.content,
-          category: (r.categories?.name || 'India') as CategoryType,
-          subcategory: r.subcategory, state: location(r.state_id), city: location(r.city_id),
-          author: r.authors
-            ? { id: r.authors.id, name: r.authors.name, role: 'Reporter', avatar: r.authors.avatar_url || '/assets/news-paniyara.png', bio: '' }
-            : mockArticles[0].author,
-          publishedAt: r.published_at || r.created_at, readTimeMinutes: 3,
-          heroImage: r.hero_image_url || '', imageCaption: r.hero_image_caption || '',
-          sourceName: r.source_name, sourceUrl: r.source_url,
-          previousSlugs:r.previous_slugs || [], seoTitle:r.seo_title, seoDescription:r.seo_description, seoKeywords:r.seo_keywords,
-          isFlash: r.is_flash, isFeatured: r.is_featured, additionalImages: r.additional_images || [], videoUrl: r.video_url,
-          isBreaking: r.is_breaking, isLeadHero: r.is_lead, isTrending: r.is_trending,
-          isExclusive: r.is_exclusive, tags: r.tags || [], viewsCount: r.views_count || 0, commentsCount: 0, sharesCount: 0
-        })));
-      } catch (error) { console.error('Unable to load articles', error); }
-      finally { if(active && current===request) setArticlesLoading(false); }
-    };
-    refresh();
-    const interval=window.setInterval(refresh,30000);
-    window.addEventListener('focus',refresh);
-    window.addEventListener('news-updated', refresh);
-    window.addEventListener('locations-updated', refresh);
-    window.addEventListener('storage', refresh);
-    return () => {
-      active = false;
-      clearInterval(interval);
-      window.removeEventListener('focus',refresh);
-      window.removeEventListener('news-updated', refresh);
-      window.removeEventListener('locations-updated', refresh);
-      window.removeEventListener('storage', refresh);
-    };
-  }, []);
 
   const toggleTheme = () => {
     setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
@@ -201,6 +152,7 @@ export const NewsProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLanguage,
         articles,
         articlesLoading,
+        newsError:feed.error, retryNews:feed.retry, hasMoreNews:feed.hasMore, loadMoreNews:feed.loadMore, moreNewsLoading:feed.moreLoading,
         savedArticleIds,
         toggleSaveArticle,
         isArticleSaved,

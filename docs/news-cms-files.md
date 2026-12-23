@@ -3,7 +3,7 @@
 Files changed in the workspace, including changes from the preceding news update.
 
 - `docs/news-cms.md`
-- `public/assets/news-paniyara.png`
+- `public/assets/news-paniyara-logo.webp`
 - `scripts/check-news-local.mjs`
 - `src/App.tsx`
 - `src/components/admin/AdminLayout.tsx`

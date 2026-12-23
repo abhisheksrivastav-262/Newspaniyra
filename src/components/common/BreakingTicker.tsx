@@ -2,11 +2,15 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Flame, Pause, Play, ChevronRight } from 'lucide-react';
 import { useNews } from '../../context/NewsContext';
+import { useLocation } from 'react-router-dom';
+import { usePublicNews } from '../../hooks/usePublicNews';
 
 export const BreakingTicker: React.FC = () => {
   const { articles, language }=useNews();
+  const {pathname}=useLocation();
+  const feed=usePublicNews({section:'breaking',limit:5},pathname!=='/');
   const [paused,setPaused]=useState(false);
-  const stories=articles.filter(a=>a.isBreaking || a.isFlash);
+  const stories=(pathname==='/'?articles:feed.articles).filter(a=>a.isBreaking || a.isFlash);
   if(!stories.length) return null;
   return <div className="bg-[#8B0000] text-white text-xs flex items-center border-y border-[#7a0000]">
     <div className="bg-[#5a0000] px-3 py-2 font-black flex items-center gap-1.5 shrink-0 z-10"><Flame className="w-4 h-4 text-amber-300"/> ब्रेकिंग न्यूज़</div>

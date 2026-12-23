@@ -39,7 +39,7 @@ export const AdminLogin: React.FC = () => {
       <div className="hidden lg:flex flex-1 bg-gradient-to-br from-[#8B0000] via-[#700000] to-[#4c0000] text-white p-10 flex-col justify-between relative overflow-hidden border-r border-red-900 shadow-2xl">
         <div className="relative z-10">
           <div className="flex items-center gap-3">
-            <img src="/assets/news-paniyara.png" alt="Logo" className="h-12 w-auto rounded-xl bg-white p-1.5 shadow" />
+            <img src="/assets/news-paniyara-logo.webp" alt="Logo" className="h-12 w-auto rounded-xl bg-white p-1.5 shadow" />
             <div>
               <p className="text-xs text-amber-300 font-bold tracking-widest uppercase font-mono">न्यूज़रूम CMS • पनियरा / भिलाई</p>
               <p className="text-[11px] text-red-200">एडमिनिस्ट्रेटर नियंत्रण कक्ष</p>
@@ -58,7 +58,7 @@ export const AdminLogin: React.FC = () => {
       <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
         <div className="w-full max-w-md">
           <div className="lg:hidden flex items-center gap-3 justify-center mb-6">
-            <img src="/assets/news-paniyara.png" alt="Logo" className="h-14 w-auto rounded-xl border border-red-200 bg-white p-1 shadow" />
+            <img src="/assets/news-paniyara-logo.webp" alt="Logo" className="h-14 w-auto rounded-xl border border-red-200 bg-white p-1 shadow" />
           </div>
 
           <div className="bg-white rounded-2xl border-2 border-red-100 shadow-xl p-6 sm:p-8">
@@ -70,29 +70,6 @@ export const AdminLogin: React.FC = () => {
               <p className="text-xs text-slate-500 mt-1 font-devanagari">न्यूज़रूम डैशबोर्ड में प्रवेश करें</p>
             </div>
 
-            <div className="bg-red-50/70 border border-red-200 p-3.5 rounded-xl mb-5 text-xs text-slate-900">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-black uppercase tracking-wider text-[11px] text-[#8B0000] font-devanagari">
-                  🔐 सक्रिय एडमिन लॉगिन क्रेडेंशियल्स:
-                </span>
-              </div>
-              <div className="space-y-1.5 font-mono text-[11px]">
-                <div className="flex items-center justify-between bg-white p-2 rounded-lg border border-red-200 shadow-xs">
-                  <div>
-                    <span className="text-slate-500 font-bold">आईडी:</span> <span className="font-black text-slate-900">admin@chitrakootjyoti.com</span><br/>
-                    <span className="text-slate-500 font-bold">पासवर्ड:</span> <span className="font-black text-slate-900">Admin@123456</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => { setEmail('admin@chitrakootjyoti.com'); setPassword('Admin@123456'); }}
-                    className="px-2.5 py-1 bg-[#8B0000] hover:bg-[#700000] text-white rounded-lg text-[10px] font-sans font-black shadow-xs"
-                  >
-                    Auto Fill
-                  </button>
-                </div>
-              </div>
-            </div>
-
             {error && <div className="mb-4 p-3 bg-red-50 border border-red-300 text-red-700 rounded-xl text-xs flex gap-2 font-bold"><AlertCircle className="w-4 h-4 shrink-0" />{error}</div>}
             {info && <div className="mb-4 p-3 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl text-xs font-bold">{info}</div>}
 
@@ -101,7 +78,7 @@ export const AdminLogin: React.FC = () => {
                 <label className="block text-xs font-black text-slate-900 mb-1 font-devanagari">ईमेल आईडी (Email) *</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-                  <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@chitrakootjyoti.com" className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 focus:border-[#8B0000] bg-white text-slate-900 text-sm font-medium outline-none" required />
+                  <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="अपना ईमेल दर्ज करें" className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-slate-300 focus:border-[#8B0000] bg-white text-slate-900 text-sm font-medium outline-none" required />
                 </div>
               </div>
               <div>

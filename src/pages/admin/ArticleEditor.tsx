@@ -3,14 +3,16 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { articlesService } from '../../services/articles';
 import { locationsService, DbLocation } from '../../services/locations';
-import { mediaService, publicImageUrl } from '../../services/media';
 import { RichEditor } from '../../components/admin/RichEditor';
 import { Save, Eye, ArrowLeft, Upload, Image as ImageIcon, LoaderCircle } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { NewsImage } from '../../components/news/NewsImage';
+import { mediaService, publicImageUrl } from '../../services/media';
 
 function slugify(t:string){ return t.toLowerCase().trim().replace(/[^a-z0-9\u0900-\u097F]+/g,'-').replace(/^-|-$/g,''); }
 
 export const ArticleEditor: React.FC = () => {
+  const { user } = useAuth();
   const { id } = useParams();
   const isNew = !id || id==='new';
   const nav = useNavigate();
@@ -67,8 +69,10 @@ export const ArticleEditor: React.FC = () => {
 
   const save = async (action:'save'|'draft'|'publish'='save')=>{
     if (!form.title.trim() || !form.slug.trim() || !form.content.trim()) return alert('शीर्षक, स्लग और सामग्री भरें।');
+    if (isNew && !user?.id) return alert('खबर बनाने के लिए वर्तमान एडमिन उपलब्ध नहीं है।');
     setSaving(true);
     const payload:any = {
+      ...(isNew ? { created_by: user.id } : {}),
       title: form.title,
       title_hi: form.title_hi || form.title,
       slug: form.slug.trim() || slugify(form.title),

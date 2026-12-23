@@ -137,12 +137,13 @@ export const GlobalHeader: React.FC = () => {
 
           {/* Master Logo Image Only */}
           <Link to="/" className="flex items-center shrink-0 group">
-              <img
-              src="/assets/news-paniyara.png"
-              alt="न्यूज़ पनियरा — सच खबर, सबके लिए"
-              className="h-12 sm:h-20 md:h-24 w-auto max-w-[70px] sm:max-w-[120px] object-contain transition-transform group-hover:scale-[1.02]"
+            <img
+              src="/assets/news-paniyara-logo.webp"
+              sizes="(max-width: 640px) 108px, (max-width: 1024px) 150px, 180px"
+              fetchPriority="high"
+              alt="न्यूज़ पनियरा — हर गांव की खबर"
+              className="w-[108px] sm:w-[150px] md:w-[180px] h-auto object-contain transition-transform group-hover:scale-[1.02]"
             />
-            <span className="ml-1.5 sm:ml-3 min-w-0"><strong className="block text-[17px] sm:text-2xl leading-tight font-black text-[#102a56] font-devanagari whitespace-nowrap">न्यूज़ पनियरा</strong><small className="text-[8px] sm:text-xs font-bold tracking-wide text-[#8B0000] whitespace-nowrap">News Paniyara · सच खबर, सबके लिए</small></span>
           </Link>
 
           {/* Center Tagline & Establishment 2020 */}

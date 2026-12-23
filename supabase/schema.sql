@@ -414,7 +414,7 @@ insert into public.site_settings (key, value, description) values
 ('site_name', '"News Paniyara"'::jsonb, 'Website name'),
 ('site_name_hi', '"न्यूज़ पनियरा"'::jsonb, 'Hindi name'),
 ('tagline', '"सच खबर, सबके लिए"'::jsonb, 'Tagline'),
-('logo_url', '"/assets/news-paniyara.png"'::jsonb, 'Logo'),
+('logo_url', '"/assets/news-paniyara-logo.webp"'::jsonb, 'Logo'),
 ('contact_phone', '"9415117553"'::jsonb, 'Phone'),
 ('whatsapp', '"+919415117553"'::jsonb, 'WhatsApp'),
 ('editor_name', '"ABARAT ALI"'::jsonb, 'Contact person'),
@@ -423,7 +423,7 @@ insert into public.site_settings (key, value, description) values
 ('address_2', '"पनियरा बाजार, महराजगंज, उत्तर प्रदेश"'::jsonb, 'Office 2'),
 ('seo_site_title', '"न्यूज़ पनियरा | News Paniyara | Latest Hindi News"'::jsonb, 'SEO title'),
 ('seo_site_description', '"न्यूज़ पनियरा – पनियरा, महराजगंज, उत्तर प्रदेश, भिलाई, दुर्ग, छत्तीसगढ़ एवं देश-दुनिया की ताज़ा खबरें।"'::jsonb, 'SEO description'),
-('favicon_url', '"/assets/news-paniyara.png"'::jsonb, 'Favicon')
+('favicon_url', '"/assets/news-paniyara-logo.webp"'::jsonb, 'Favicon')
 on conflict (key) do update set value = excluded.value, description = excluded.description;
 
 -- SEED: homepage sections

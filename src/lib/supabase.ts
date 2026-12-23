@@ -1,30 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Vite exposes only VITE_ prefixed vars to browser
-const _url = (import.meta as any).env.VITE_SUPABASE_URL as string | undefined
-  || (import.meta as any).env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-const _anonKey = ((import.meta as any).env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)
-  || ((import.meta as any).env.VITE_SUPABASE_ANON_KEY as string | undefined);
+const env = (import.meta as any).env;
 
-const url = _url || 'https://pbjxhvuvkiksmueaerfe.supabase.co';
-const anonKey = _anonKey || 'sb_publishable_37_mo8wkdiOZX8tVM9eiJw_NYhCycVD';
+const url = env.VITE_SUPABASE_URL as string | undefined;
+const publishableKey = (env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY) as string | undefined;
 
-if (!_url || !_anonKey) {
-  console.warn('[supabase] Missing VITE env — using built-in publishable key fallback');
+if (!url || !publishableKey) {
+  throw new Error(
+    '[supabase] Missing VITE_SUPABASE_URL or a VITE_SUPABASE_PUBLISHABLE_KEY/VITE_SUPABASE_ANON_KEY in .env.local'
+  );
 }
 
-export const supabase = createClient(url, anonKey);
-
-// Server-side helper using @supabase/server (Node/Edge)
-// Usage in Edge Functions: import { createServerClient } from '@supabase/server'
-export async function getSupabaseServerClient() {
-  // For Vite dev, fallback to same client with secret if available (server-only)
-  // In real Edge Functions, env is injected automatically - no install needed
-  try {
-    // dynamic import to avoid bundling secret in client
-    const mod = await import('@supabase/server' as any);
-    return mod;
-  } catch {
-    return null;
-  }
-}
+export const supabase = createClient(url, publishableKey);

@@ -49,6 +49,8 @@ export interface Article {
   subheadline: string;
   content: string[];
   category: CategoryType;
+  categorySlug?: string;
+  categoryNameHi?: string;
   subcategory?: string;
   state?: string;
   city?: string;
@@ -56,6 +58,7 @@ export interface Article {
   publishedAt: string;
   readTimeMinutes: number;
   heroImage: string;
+  thumbnailImage?: string;
   imageCaption: string;
   sourceName?: string;
   sourceUrl?: string;

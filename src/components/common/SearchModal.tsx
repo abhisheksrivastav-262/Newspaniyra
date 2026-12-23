@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { usePublicNews } from '../../hooks/usePublicNews';
+import { NewsError } from '../news/NewsLoading';
 import { useNews } from '../../context/NewsContext';
 import { Link } from 'react-router-dom';
 import { Search, X, Calendar, User, ArrowRight, Filter } from 'lucide-react';
@@ -8,20 +10,15 @@ export const SearchModal: React.FC = () => {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
+  const [term,setTerm]=useState('');
+  useEffect(()=>{const timer=window.setTimeout(()=>setTerm(query.trim()),300);return ()=>window.clearTimeout(timer);},[query]);
+  const feed=usePublicNews({section:term?'search':'latest',q:term || undefined,limit:16},isSearchOpen);
   if (!isSearchOpen) return null;
 
-  const categories = ['All', 'India', 'Politics', 'Business', 'Technology', 'Sports', 'Entertainment', 'Opinion'];
-
-  const filtered = articles.filter(art => {
-    const matchesQuery = query === '' || 
-      art.title.toLowerCase().includes(query.toLowerCase()) ||
-      art.subheadline.toLowerCase().includes(query.toLowerCase()) ||
-      art.tags.some(t => t.toLowerCase().includes(query.toLowerCase())) ||
-      art.author.name.toLowerCase().includes(query.toLowerCase());
-    
-    const matchesCategory = selectedCategory === 'All' || art.category === selectedCategory;
-
-    return matchesQuery && matchesCategory;
+  const categories = ['All', ...Array.from(new Set(feed.articles.map(a=>a.category))).sort()];
+  const filtered = feed.articles.filter(art => {
+    const q=term.toLowerCase();
+    return (selectedCategory==='All' || art.category===selectedCategory);
   });
 
   return (
@@ -34,7 +31,7 @@ export const SearchModal: React.FC = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search news, topics, authors, or cities (e.g., Parliament, RBI, AI, Cricket, Gujarat)..."
+            placeholder="खबर, विषय, लेखक या शहर खोजें…"
             className="w-full text-lg font-sans-ui bg-transparent border-none outline-none placeholder-slate-400 dark:placeholder-slate-500"
             autoFocus
           />
@@ -66,7 +63,7 @@ export const SearchModal: React.FC = () => {
 
         {/* Search Results List */}
         <div className="max-h-[60vh] overflow-y-auto p-4 space-y-3">
-          {filtered.length === 0 ? (
+          {term && feed.loading ? <p>खबरें लोड हो रही हैं…</p> : feed.error && term ? <NewsError retry={feed.retry}/> : filtered.length === 0 ? (
             <div className="text-center py-12 text-slate-500">
               <p className="text-base font-semibold">No news articles found for "{query}"</p>
               <p className="text-xs mt-1">Try searching for keywords like "India", "Policy", "Cricket", or "Business".</p>
@@ -88,7 +85,7 @@ export const SearchModal: React.FC = () => {
                     </span>
                   </div>
                   <h4 className="font-serif-title font-semibold text-base group-hover:text-red-800 dark:group-hover:text-red-400 leading-snug">
-                    {art.title}
+                    {art.hindiTitle || art.title}
                   </h4>
                   <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 mt-1">
                     {art.subheadline}
@@ -107,7 +104,7 @@ export const SearchModal: React.FC = () => {
 
         {/* Footer info */}
         <div className="p-3 bg-slate-100 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
-          Showing {filtered.length} search results from The Indian Record news repository
+          {term ? <Link to={'/search?q='+encodeURIComponent(term)} onClick={()=>setIsSearchOpen(false)} className="font-bold text-red-800">सभी खोज परिणाम देखें →</Link> : <span>{filtered.length} खबरें मिलीं</span>}
         </div>
       </div>
     </div>

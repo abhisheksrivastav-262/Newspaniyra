@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Lock, User, Key, LogIn, ShieldCheck, Newspaper, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Lock, User, LogIn, ShieldCheck, Newspaper, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
 
@@ -10,12 +10,12 @@ export const LoginPage: React.FC = () => {
   const [loginType, setLoginType] = useState<'reader' | 'admin'>('reader');
   
   // Reader Form
-  const [readerEmail, setReaderEmail] = useState('rajesh.s@example.com');
-  const [readerPassword, setReaderPassword] = useState('reader2026');
+  const [readerEmail, setReaderEmail] = useState('');
+  const [readerPassword, setReaderPassword] = useState('');
 
   // Admin Form
-  const [adminEmail, setAdminEmail] = useState('admin@chitrakootjyoti.com');
-  const [adminPassword, setAdminPassword] = useState('Admin@123456');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -53,11 +53,9 @@ export const LoginPage: React.FC = () => {
         
         {/* Header Branding */}
         <div className="bg-red-900 text-white p-6 text-center">
-          <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-2 backdrop-blur-sm">
-            <Newspaper className="w-6 h-6 text-amber-400" />
-          </div>
-          <h1 className="font-serif-title font-black text-2xl tracking-wide uppercase">
-            BHARAT POST
+          <img src="/assets/news-paniyara-logo.webp" alt="न्यूज़ पनियरा" className="mx-auto mb-2 h-16 w-32 rounded bg-white object-contain p-1" />
+          <h1 className="font-serif-title font-black text-2xl tracking-wide font-devanagari">
+            न्यूज़ पनियरा
           </h1>
           <p className="text-xs text-red-200 mt-1 uppercase tracking-wider font-semibold">
             Single Sign-On Authentication
@@ -91,29 +89,7 @@ export const LoginPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Credentials Notice */}
         <div className="p-6">
-          <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-3.5 rounded-xl mb-6 text-xs text-amber-900 dark:text-amber-200 font-sans-ui">
-            <div className="flex items-center space-x-1.5 font-bold mb-1.5 text-amber-800 dark:text-amber-400">
-              <Key className="w-4 h-4 shrink-0" />
-              <span className="uppercase tracking-wider">
-                DEMO CREDENTIALS ({loginType === 'reader' ? 'Subscriber' : 'CMS Admin'}):
-              </span>
-            </div>
-            {loginType === 'reader' ? (
-              <div className="font-mono text-[11px] space-y-1">
-                <p>Email: <span className="font-bold text-slate-900 dark:text-slate-100">rajesh.s@example.com</span></p>
-                <p>Passcode: <span className="font-bold text-slate-900 dark:text-slate-100">reader2026</span></p>
-              </div>
-            ) : (
-              <div className="font-mono text-[11px] space-y-1">
-                <p>Email: <span className="font-bold text-slate-900 dark:text-slate-100">admin@chitrakootjyoti.com</span></p>
-                <p>Password: <span className="font-bold text-slate-900 dark:text-slate-100">Admin@123456</span></p>
-                <p className="text-[10px] text-slate-500 mt-1">Or: editor@bharatpost.in / editor2026</p>
-              </div>
-            )}
-          </div>
-
           {error && (
             <div className="bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 p-3 rounded-lg text-xs font-bold mb-4 border border-red-200 dark:border-red-800">
               {error}

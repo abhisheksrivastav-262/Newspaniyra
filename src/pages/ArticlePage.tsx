@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useNews } from '../context/NewsContext';
+import { usePublicNews } from '../hooks/usePublicNews';
+import { NewsError, NewsSkeleton } from '../components/news/NewsLoading';
 import { AdvertisementSlot } from '../components/common/AdvertisementSlot';
 import { RichText } from '../components/news/RichText';
 import { StoryCard } from '../components/news/StoryCard';
@@ -30,7 +32,9 @@ export const ArticlePage: React.FC = () => {
   const [likesCount, setLikesCount] = useState(142);
   const [hasLiked, setHasLiked] = useState(false);
 
-  const article = articles.find(a => a.id === articleId || a.slug === articleId || a.previousSlugs?.includes(articleId || ''));
+  const detail=usePublicNews({id:articleId},!!articleId);
+  const article=detail.articles[0];
+  const related=usePublicNews({section:article?.categorySlug || 'latest',limit:4},!!article);
   useEffect(()=>{
     if(!article) return;
     const oldTitle=document.title;
@@ -44,16 +48,17 @@ export const ArticlePage: React.FC = () => {
     });
     return ()=>{document.title=oldTitle; for(const p of previous) {if(p.created) p.meta.remove(); else p.meta.content=p.old;}};
   },[article?.id,article?.seoTitle,article?.seoDescription,article?.seoKeywords]);
-  if(articlesLoading) return <div className="p-8 text-center">खबर लोड हो रही है…</div>;
+  if(detail.loading) return <div className="max-w-5xl mx-auto px-4"><NewsSkeleton/></div>;
+  if(detail.error) return <div className="max-w-5xl mx-auto px-4"><NewsError retry={detail.retry}/></div>;
 
 
   if (!article) {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-        <h2 className="font-serif-title text-2xl font-bold">Article Not Found</h2>
-        <p className="text-slate-500 mt-2">The news piece you are searching for might have been moved or archived.</p>
+        <h2 className="font-serif-title text-2xl font-bold">खबर उपलब्ध नहीं है</h2>
+        <p className="text-slate-500 mt-2">यह खबर हटाई गई हो सकती है या अब प्रकाशित नहीं है।</p>
         <Link to="/" className="inline-block mt-4 bg-red-900 text-white font-bold px-4 py-2 rounded text-xs uppercase">
-          Back to Homepage
+          मुखपृष्ठ पर जाएँ
         </Link>
       </div>
     );
@@ -88,7 +93,7 @@ export const ArticlePage: React.FC = () => {
     window.print();
   };
 
-  const relatedArticles = articles
+  const relatedArticles = related.articles
     .filter(a => a.id !== article.id && (a.category === article.category || (!!article.state && a.state === article.state)))
     .slice(0, 3);
 

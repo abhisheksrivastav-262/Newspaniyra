@@ -112,7 +112,7 @@ const newsPaniyaraDesk: Author = {
   id: 'news-paniyara-desk',
   name: 'न्यूज़ पनियरा डेस्क',
   role: 'समाचार डेस्क',
-  avatar: '/assets/news-paniyara.png',
+  avatar: '/assets/news-paniyara-logo.webp',
   bio: 'स्रोतों से मिली जानकारी के आधार पर तैयार समाचार।',
   location: 'भारत',
 };

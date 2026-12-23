@@ -24,6 +24,8 @@ export const SiteSettingsManager: React.FC = () => {
       setSettings(all);
       const flat:Record<string,string>={};
       Object.entries(all).forEach(([k,v])=> flat[k]= typeof v==='string'? v : JSON.stringify(v).replace(/^"|"$/g,''));
+      flat.logo_url='/assets/news-paniyara-logo.webp';
+      flat.favicon_url='/assets/news-paniyara-logo.webp';
       setForm(flat);
     }catch(e:any){ setMsg(e.message); }
     setLoading(false);
@@ -91,7 +93,7 @@ export const SiteSettingsManager: React.FC = () => {
               <div><label className="block text-xs font-bold mb-1">Site Name (EN)</label><input value={form.site_name||''} onChange={e=>setForm({...form, site_name:e.target.value})} placeholder="News Paniyara" className="w-full px-3 py-2 rounded-xl border bg-slate-50" /></div>
               <div><label className="block text-xs font-bold mb-1">Site Name (HI)</label><input value={form.site_name_hi||''} onChange={e=>setForm({...form, site_name_hi:e.target.value})} placeholder="न्यूज़ पनियरा" className="w-full px-3 py-2 rounded-xl border bg-slate-50 font-devanagari" /></div>
               <div><label className="block text-xs font-bold mb-1">Tagline</label><input value={form.tagline||''} onChange={e=>setForm({...form, tagline:e.target.value})} placeholder="सच खबर, सबके लिए" className="w-full px-3 py-2 rounded-xl border bg-slate-50" /></div>
-              <div><label className="block text-xs font-bold mb-1">Logo URL</label><div className="flex gap-2"><input value={form.logo_url||''} onChange={e=>setForm({...form, logo_url:e.target.value})} placeholder="/assets/news-paniyara.png" className="flex-1 px-3 py-2 rounded-xl border bg-slate-50 font-mono text-xs" /><label className="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1"><Upload className="w-3 h-3"/> Upload <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} /></label></div>{form.logo_url && <img src={form.logo_url} alt="logo" className="mt-2 h-10 object-contain border rounded bg-white p-1" />}</div>
+              <div><label className="block text-xs font-bold mb-1">Logo URL</label><div className="flex gap-2"><input value={form.logo_url||''} onChange={e=>setForm({...form, logo_url:e.target.value})} placeholder="/assets/news-paniyara-logo.webp" className="flex-1 px-3 py-2 rounded-xl border bg-slate-50 font-mono text-xs" /><label className="px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer flex items-center gap-1"><Upload className="w-3 h-3"/> Upload <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} /></label></div>{form.logo_url && <img src={form.logo_url} alt="logo" className="mt-2 h-10 object-contain border rounded bg-white p-1" />}</div>
             </div>
           </div>
         )}

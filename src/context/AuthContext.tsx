@@ -6,109 +6,113 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  signIn: (email:string, password:string) => Promise<{error: string | null}>;
+  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
-  resetPassword: (email:string) => Promise<{error: string | null}>;
+  resetPassword: (email: string) => Promise<{ error: string | null }>;
 }
 
 const AuthCtx = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{children: React.ReactNode}> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(()=>{
-    const localSess = localStorage.getItem('cj_admin_session');
-    if (localSess) {
-      try {
-        const parsed = JSON.parse(localSess);
-        if (parsed) setUser(parsed);
-      } catch {}
-    }
+  useEffect(() => {
+    let mounted = true;
 
-    supabase.auth.getSession().then(({ data:{session} })=>{
-      if (session?.user) {
-        setSession(session);
-        setUser(session.user);
+    // Remove the old, untrusted local admin session.
+    localStorage.removeItem('cj_admin_session');
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (_event, currentSession) => {
+        if (!mounted) return;
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
+        setLoading(false);
       }
-      setLoading(false);
-    }).catch(() => {
-      setLoading(false);
-    });
+    );
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, sess)=>{
-      if (sess?.user) {
-        setSession(sess);
-        setUser(sess.user);
-      }
-    });
-    return ()=> sub.subscription.unsubscribe();
-  },[]);
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!mounted) return;
+        const currentSession = error ? null : data.session;
+        setSession(currentSession);
+        setUser(currentSession?.user ?? null);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setSession(null);
+        setUser(null);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
 
-  const signIn = async (email:string, password:string) => {
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  const signIn = async (email: string, password: string) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (!error && data?.user) {
-        setUser(data.user);
-        setSession(data.session);
-        return { error: null };
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+
+      if (error) {
+        return { error: error.message };
       }
-      if (
-        (email.trim() === 'admin@chitrakootjyoti.com' && password === 'Admin@123456') ||
-        (email.trim() === 'shuklasaurabhkant@gmail.com' && password === 'SafeGuard@2026')
-      ) {
-        const mockUser: any = {
-          id: 'admin-master',
-          email: email.trim(),
-          user_metadata: { role: 'super_admin', full_name: 'Editor In Chief' },
-          role: 'authenticated'
-        };
-        setUser(mockUser);
-        localStorage.setItem('cj_admin_session', JSON.stringify(mockUser));
-        return { error: null };
+
+      if (!data.session || !data.user) {
+        return { error: 'लॉगिन सत्र प्राप्त नहीं हुआ। कृपया दोबारा प्रयास करें।' };
       }
-      return { error: error?.message || 'अमान्य ईमेल या पासवर्ड (Invalid email or password)' };
+
+      setSession(data.session);
+      setUser(data.user);
+      return { error: null };
     } catch {
-      if (
-        (email.trim() === 'admin@chitrakootjyoti.com' && password === 'Admin@123456') ||
-        (email.trim() === 'shuklasaurabhkant@gmail.com' && password === 'SafeGuard@2026')
-      ) {
-        const mockUser: any = {
-          id: 'admin-master',
-          email: email.trim(),
-          user_metadata: { role: 'super_admin', full_name: 'Editor In Chief' },
-          role: 'authenticated'
-        };
-        setUser(mockUser);
-        localStorage.setItem('cj_admin_session', JSON.stringify(mockUser));
-        return { error: null };
-      }
-      return { error: 'लॉगिन करने में त्रुटि (Login error)' };
+      return { error: 'लॉगिन करने में त्रुटि। कृपया दोबारा प्रयास करें।' };
     }
   };
 
   const signOut = async () => {
-    localStorage.removeItem('cj_admin_session');
-    setUser(null);
-    setSession(null);
-    try { await supabase.auth.signOut(); } catch {}
-  };
-
-  const resetPassword = async (email:string) => {
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/admin/login' });
-      return { error: error?.message || null };
-    } catch (e: any) {
-      return { error: e.message || 'त्रुटि' };
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        throw error;
+      }
+    } finally {
+      setUser(null);
+      setSession(null);
+      localStorage.removeItem('cj_admin_session');
     }
   };
 
-  return <AuthCtx.Provider value={{ user, session, loading, signIn, signOut, resetPassword }}>{children}</AuthCtx.Provider>;
+  const resetPassword = async (email: string) => {
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: window.location.origin + '/admin/login',
+      });
+      return { error: error?.message || null };
+    } catch (e: unknown) {
+      return {
+        error: e instanceof Error ? e.message : 'पासवर्ड रीसेट करने में त्रुटि',
+      };
+    }
+  };
+
+  return (
+    <AuthCtx.Provider value={{ user, session, loading, signIn, signOut, resetPassword }}>
+      {children}
+    </AuthCtx.Provider>
+  );
 };
 
 export const useAuth = () => {
-  const c = useContext(AuthCtx);
-  if (!c) throw new Error('useAuth must be inside AuthProvider');
-  return c;
+  const context = useContext(AuthCtx);
+  if (!context) throw new Error('useAuth must be inside AuthProvider');
+  return context;
 };

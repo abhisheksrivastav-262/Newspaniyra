@@ -1,0 +1,15 @@
+import { build } from 'esbuild';
+import assert from 'node:assert/strict';
+const bundle=await build({entryPoints:['src/lib/newsSections.ts'],bundle:true,platform:'node',format:'esm',write:false});
+const {matchesSection,newestFirst,regionalFirst}=await import('data:text/javascript;base64,'+Buffer.from(bundle.outputFiles[0].text).toString('base64'));
+const row=(id,category,extra={})=>({id,category,publishedAt:'2026-12-19T00:00:00Z',tags:[],...extra});
+assert.ok(matchesSection(row('1','Sports'),'खेल'));
+assert.ok(matchesSection(row('2','Religion'),'धर्म'));
+assert.ok(matchesSection(row('3','City News',{state:'उत्तर प्रदेश',city:'वाराणसी'}),'pradesh'));
+assert.ok(matchesSection(row('3','City News',{city:'वाराणसी'}),'local'));
+assert.ok(matchesSection(row('4','Other',{categorySlug:'entertainment'}),'entertainment'));
+assert.ok(matchesSection(row('5','Other',{isFlash:true}),'breaking'));
+assert.ok(!matchesSection(row('6','Health'),'religion'));
+assert.equal([row('a','Other',{publishedAt:'2026-12-20'}),row('b','Other')].sort(newestFirst)[0].id,'a');
+assert.equal([row('a','Other',{publishedAt:'2026-12-20'}),row('b','Other',{state:'छत्तीसगढ़'})].sort(regionalFirst)[0].id,'b');
+console.log('Section and regional ordering checks passed.');

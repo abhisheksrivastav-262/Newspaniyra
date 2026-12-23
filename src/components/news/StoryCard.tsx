@@ -9,16 +9,17 @@ interface StoryCardProps {
   article: Article;
   variant?: 'lead' | 'standard' | 'compact' | 'minimal' | 'horizontal';
   rankIndex?: number;
+  priority?:boolean;
 }
 
-export const StoryCard: React.FC<StoryCardProps> = ({ article, variant = 'standard', rankIndex }) => {
+export const StoryCard: React.FC<StoryCardProps> = ({ article, variant = 'standard', rankIndex, priority=false }) => {
   const { toggleSaveArticle, isArticleSaved, language } = useNews();
   const saved = isArticleSaved(article.id);
   const title = language === 'en' ? article.title : (article.hindiTitle || article.title);
 
   const formattedDate = new Date(article.publishedAt).toLocaleDateString('en-IN', {
     month: 'short',
-    day: 'numeric'
+    day: 'numeric', year: 'numeric', timeZone: 'Asia/Kolkata'
   });
 
   const handleShare = (e: React.MouseEvent) => {
@@ -199,7 +200,7 @@ export const StoryCard: React.FC<StoryCardProps> = ({ article, variant = 'standa
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-            <span>By {article.author.name}</span>
+            <span>{article.author.name} · {formattedDate}</span>
             <div className="flex items-center space-x-2">
               <span>{article.readTimeMinutes}m</span>
               <button

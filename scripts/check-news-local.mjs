@@ -24,8 +24,13 @@ assert.equal((await s.list({status:'published'})).data.some(a=>a.id===row.id),fa
 assert.equal((await s.managementPage({trash:true},1,10)).data.some(a=>a.id===row.id),true);
 await s.restore(row.id);
 assert.equal((await s.managementPage({flag:'is_breaking'},1,10)).data.some(a=>a.id===row.id),true);
+await s.update(row.id,{status:'unpublished'});
+assert.equal((await s.list({status:'published'})).data.some(a=>a.id===row.id),false);
 await s.bulkUpdate([row.id],{status:'draft'});
 assert.equal((await s.list({status:'published'})).data.some(a=>a.id===row.id),false);
 await s.remove(row.id);
 assert.equal((await s.managementPage({},1,2)).count,initial.count);
-console.log('Local workflow passed. Initial and final records:',initial.count);
+const publicRows=(await s.list({status:'published'})).data;
+const adminRows=(await s.managementPage({},1,500)).data;
+assert.ok(publicRows.every(a=>adminRows.some(b=>a.id===b.id)));
+console.log('Local workflow passed. Initial/final:',initial.count,'Published/public:',publicRows.length,'Manageable:',adminRows.length);

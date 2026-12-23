@@ -1,117 +1,97 @@
-import React from 'react';
-import { FeaturedStories } from '../components/news/FeaturedStories';
-import { HeroNewsroom } from '../components/news/HeroNewsroom';
-import { TopStoriesRail } from '../components/news/TopStoriesRail';
-import { RegionalStateSection } from '../components/news/RegionalStateSection';
-import { StoryCard } from '../components/news/StoryCard';
-import { NewsletterCard } from '../components/common/NewsletterCard';
-import { AdvertisementSlot } from '../components/common/AdvertisementSlot';
-import { useNews } from '../context/NewsContext';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Activity, Sparkles } from 'lucide-react';
-import { getT } from '../lib/i18n';
+import { ChevronRight, ChevronLeft } from 'lucide-react';
+import { useNews } from '../context/NewsContext';
+import { StoryCard } from '../components/news/StoryCard';
+import { ArticleGrid } from '../components/news/ArticleGrid';
+import { AdvertisementSlot } from '../components/common/AdvertisementSlot';
+import { usePublicNews } from '../hooks/usePublicNews';
+import { NewsError, NewsSkeleton, NewsEmpty } from '../components/news/NewsLoading';
+import { newestFirst } from '../lib/newsSections';
+import type { Article } from '../types';
+
+const sections=[
+  {key:'breaking',title:'ब्रेकिंग न्यूज़',url:'/breaking',limit:4},
+  {key:'featured',title:'चुनिंदा खबरें',url:'/featured',limit:4},
+  {key:'pradesh',title:'प्रदेश',url:'/pradesh',limit:8},
+  {key:'local',title:'स्थानीय खबरें',url:'/local',limit:8},
+  {key:'sports',title:'खेल',url:'/sports',limit:6},
+  {key:'entertainment',title:'मनोरंजन',url:'/entertainment',limit:6},
+  {key:'religion',title:'धर्म',url:'/dharm',limit:6}
+];
+
+function NewsSection({title,url,articles,loadMore=false,onLoadMore,hasMore,moreLoading}: {title:string;url:string;articles:Article[];loadMore?:boolean;onLoadMore?:()=>void;hasMore?:boolean;moreLoading?:boolean}) {
+  if (!articles.length) return null;
+  return <section className="my-8">
+    <div className="flex items-center justify-between gap-3 border-b-2 border-[#8B0000] pb-2 mb-4">
+      <h2 className="font-devanagari text-xl sm:text-2xl font-black">{title}</h2>
+      <Link to={url} className="shrink-0 flex items-center text-xs sm:text-sm font-bold text-[#8B0000] dark:text-red-400">और खबरें देखें <ChevronRight className="w-4 h-4"/></Link>
+    </div>
+    <ArticleGrid articles={articles} pageSize={loadMore ? 12 : articles.length} onLoadMore={onLoadMore} hasMore={hasMore} moreLoading={moreLoading}/>
+  </section>;
+}
+
+function FeaturedSlider({articles}: {articles:Article[]}) {
+  const [index,setIndex]=useState(0);
+  useEffect(()=>setIndex(0),[articles.length]);
+  if (!articles.length) return null;
+  const current=Math.min(index,articles.length-1);
+  return <section className="my-8">
+    <div className="flex items-center justify-between gap-3 border-b-2 border-[#8B0000] pb-2 mb-4">
+      <h2 className="font-devanagari text-xl sm:text-2xl font-black">चुनिंदा खबरें</h2>
+      <div className="flex items-center gap-2">
+        <Link to="/featured" className="text-xs sm:text-sm font-bold text-[#8B0000] dark:text-red-400">और खबरें देखें</Link>
+        {articles.length>1 && <>
+          <button type="button" aria-label="पिछली खबर" onClick={()=>setIndex((current+articles.length-1)%articles.length)} className="rounded-full border p-2"><ChevronLeft size={18}/></button>
+          <button type="button" aria-label="अगली खबर" onClick={()=>setIndex((current+1)%articles.length)} className="rounded-full border p-2"><ChevronRight size={18}/></button>
+        </>}
+      </div>
+    </div>
+    <StoryCard article={articles[current]} variant="lead"/>
+  </section>;
+}
+
+function DeferredSection({section}: {section:typeof sections[number]}) {
+  const ref=useRef<HTMLDivElement>(null);
+  const [visible,setVisible]=useState(false);
+  useEffect(()=>{
+    if(visible) return;
+    if(!('IntersectionObserver' in window)) {setVisible(true);return;}
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)) {setVisible(true);observer.disconnect();}
+    },{rootMargin:'150px'});
+    if(ref.current) observer.observe(ref.current);
+    return ()=>observer.disconnect();
+  },[visible]);
+  const feed=usePublicNews({section:section.key,limit:Math.min(section.limit,20)},visible);
+  return <div ref={ref}>
+    {!visible && <div aria-hidden="true" className="my-8 h-40 rounded-xl bg-slate-100/60 dark:bg-slate-900/60"/>}
+    {visible && feed.loading && <div className="h-24 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800 my-4"/>}
+    {visible && feed.error && <NewsError retry={feed.retry}/>}
+    {visible && !feed.error && !feed.loading && (section.key==='featured'
+      ? <FeaturedSlider articles={feed.articles}/>
+      : <NewsSection title={section.title} url={section.url} articles={feed.articles}/>)}
+  </div>;
+}
 
 export const HomePage: React.FC = () => {
-  const { articles, language } = useNews();
-  const t = getT(language==='en'?'en':'hi');
-  const isEn = language==='en';
-  const pradeshArticles = articles.filter(a => a.category === 'State News' || a.category === 'City News').slice(0, 4);
-  const khelArticles = articles.filter(a => a.category === 'Cricket' || a.category === 'Sports').slice(0, 4);
-  const manoranjanArticles = articles.filter(a => a.category === 'Entertainment').slice(0, 4);
-  const vicharArticles = articles.filter(a => a.category === 'Opinion' || a.category === 'Explainers').slice(0, 4);
-  const techArticles = articles.filter(a => a.category === 'Technology').slice(0, 2);
-
-  return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
-      <HeroNewsroom />
-      <AdvertisementSlot type="billboard" />
-      <FeaturedStories />
-      <TopStoriesRail />
-
-      <section className="my-6 sm:my-8">
-        <div className="flex items-center justify-between pb-2 mb-4 border-b-2 border-[#8B0000]">
-          <h2 className={`${isEn?'':'font-devanagari'} font-black text-lg sm:text-xl text-slate-900 dark:text-slate-100 flex items-center gap-2`}>
-            <span className="w-2 h-2 bg-[#8B0000] rounded-full"></span> {t.home.pradeshTitle}
-          </h2>
-          <Link to="/pradesh" className="text-xs font-bold text-[#8B0000] flex items-center gap-1">{t.common.readMore} <ChevronRight className="w-3.5 h-3.5" /></Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {pradeshArticles.map(art => <StoryCard key={art.id} article={art} variant="standard" />)}
-        </div>
-      </section>
-
-      <RegionalStateSection />
-
-      <section className="my-6 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 border border-amber-200 dark:border-slate-700 rounded-xl p-3 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 className={`${isEn?'':'font-devanagari'} font-black text-base sm:text-lg text-[#8B0000] flex items-center gap-2`}><Sparkles className="w-5 h-5 text-amber-600" /> {t.home.bhavishyaTitle}</h2>
-          <div className={`flex gap-1.5 text-xs font-bold ${isEn?'':'font-devanagari'}`}>
-            <Link to="/bhavishya/rashifal" className="bg-[#8B0000] text-white px-3 py-1 rounded-full">{t.nav.rashifal}</Link>
-            <Link to="/bhavishya/panchang" className="bg-white border px-3 py-1 rounded-full hover:bg-amber-100">{t.nav.panchang}</Link>
-            <Link to="/bhavishya/vrat-tyohar" className="bg-white border px-3 py-1 rounded-full hover:bg-amber-100">{t.nav.vrat}</Link>
-            <Link to="/bhavishya/bhavishyavani" className="bg-white border px-3 py-1 rounded-full hover:bg-amber-100">{t.nav.bhavishyavani}</Link>
-          </div>
-        </div>
-        <div className={`grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs ${isEn?'':'font-devanagari'}`}>
-          <Link to="/bhavishya/rashifal" className="bg-white dark:bg-slate-800 p-3 rounded-lg border text-center hover:shadow"><p className="text-lg">♈</p><p className="font-bold">{t.nav.rashifal}</p><p className="text-[11px] text-slate-500">{isEn?'12 zodiac signs':'12 राशियों का फल'}</p></Link>
-          <Link to="/bhavishya/panchang" className="bg-white dark:bg-slate-800 p-3 rounded-lg border text-center hover:shadow"><p className="text-lg">📅</p><p className="font-bold">{t.nav.panchang}</p><p className="text-[11px] text-slate-500">{isEn?'Tithi • Muhurat':'तिथि • मुहूर्त'}</p></Link>
-          <Link to="/bhavishya/vrat-tyohar" className="bg-white dark:bg-slate-800 p-3 rounded-lg border text-center hover:shadow"><p className="text-lg">🪔</p><p className="font-bold">{t.nav.vrat}</p><p className="text-[11px] text-slate-500">{isEn?'Upcoming':'आगामी पर्व'}</p></Link>
-          <Link to="/bhavishya/bhavishyavani" className="bg-white dark:bg-slate-800 p-3 rounded-lg border text-center hover:shadow"><p className="text-lg">🔮</p><p className="font-bold">{t.nav.bhavishyavani}</p><p className="text-[11px] text-slate-500">{isEn?'Weekly':'साप्ताहिक'}</p></Link>
-        </div>
-      </section>
-
-      {techArticles.length > 0 && <section className="my-6 bg-slate-900 text-white p-4 rounded-xl">
-        <div className="flex items-center justify-between pb-2 mb-4 border-b border-white/10">
-          <h2 className={`${isEn?'':'font-devanagari'} font-black text-lg flex items-center gap-2`}><Sparkles className="w-5 h-5 text-amber-400" /> {t.home.techDesk}</h2>
-          <Link to="/tech" className="text-xs font-bold text-amber-300">{t.common.readMore} <ChevronRight className="w-3.5 h-3.5 inline" /></Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {techArticles.concat(articles.filter(a=>a.category==='Technology').slice(0,2)).slice(0,4).map(art => <StoryCard key={art.id} article={art} variant="standard" />)}
-        </div>
-      </section>}
-
-      <section className="my-6">
-        <div className="flex items-center justify-between pb-2 mb-4 border-b-2 border-[#8B0000]">
-          <h2 className={`${isEn?'':'font-devanagari'} font-black text-lg flex items-center gap-2`}><Activity className="w-5 h-5 text-[#8B0000]" /> {t.home.khelTitle}</h2>
-          <Link to="/khel" className="text-xs font-bold text-[#8B0000]">{t.common.readMore} <ChevronRight className="w-3.5 h-3.5 inline" /></Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {khelArticles.map(art => <StoryCard key={art.id} article={art} variant="standard" />)}
-        </div>
-      </section>
-
-      <section className="my-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div>
-          <div className="flex items-center justify-between pb-2 mb-3 border-b-2 border-[#8B0000]">
-            <h2 className={`${isEn?'':'font-devanagari'} font-black`}>{t.home.manoranjan}</h2><Link to="/manoranjan" className="text-xs font-bold text-[#8B0000]">{t.common.readMore} →</Link>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {manoranjanArticles.slice(0,2).map(a => <StoryCard key={a.id} article={a} variant="standard" />)}
-          </div>
-        </div>
-        <div>
-          <div className="flex items-center justify-between pb-2 mb-3 border-b-2 border-[#8B0000]">
-            <h2 className={`${isEn?'':'font-devanagari'} font-black`}>{t.home.dharmJyotish}</h2><Link to="/dharm" className="text-xs font-bold text-[#8B0000]">{t.common.readMore} →</Link>
-          </div>
-          <div className="bg-amber-50 dark:bg-slate-900 border border-amber-200 rounded-xl p-4">
-            <p className={`${isEn?'':'font-devanagari'} font-bold text-[#8B0000]`}>{isEn?'Thought of the day':'आज का विचार'}</p>
-            <p className={`${isEn?'':'font-devanagari'} text-sm mt-1 leading-relaxed`}>{isEn?'"The light of dharma illuminates life — devotion brings peace and wisdom into our lives."' : '“धर्म की ज्योति से ही जीवन में प्रकाश आता है — निष्काम भक्ति से जीवन में शांति और सकारात्मक ऊर्जा का संचार होता है।”'}</p>
-            <Link to="/dharm" className="text-xs font-bold text-[#8B0000] mt-2 inline-block">{isEn?'Read spiritual news →':'धर्म खबरें पढ़ें →'}</Link>
-          </div>
-          <div className="grid grid-cols-2 gap-3 mt-3">
-            {articles.filter(a=>a.category==='Health').slice(0,2).map(a => <StoryCard key={a.id} article={a} variant="standard" />)}
-          </div>
-        </div>
-      </section>
-
-      {vicharArticles.length > 0 && <section className="my-6 bg-white dark:bg-slate-900 p-4 rounded-xl border">
-        <div className="flex items-center justify-between pb-2 mb-3 border-b-2 border-[#8B0000]">
-          <h2 className={`${isEn?'':'font-devanagari'} font-black`}>{t.home.vicharTitle}</h2><Link to="/vichar" className="text-xs font-bold text-[#8B0000]">{t.common.readMore}</Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">{vicharArticles.map(a => <StoryCard key={a.id} article={a} variant="standard" />)}</div>
-      </section>}
-
-      <NewsletterCard />
-    </div>
-  );
+  const {articles,articlesLoading,newsError,retryNews,hasMoreNews,loadMoreNews,moreNewsLoading}=useNews();
+  const sorted=[...articles].sort(newestFirst);
+  const lead=sorted.find(a=>a.isLeadHero) || sorted[0];
+  const latestFeed=sorted.filter(a=>a.id!==lead?.id);
+  return <div className="max-w-7xl mx-auto px-3 sm:px-4 py-4">
+    {articlesLoading && <NewsSkeleton/>}
+    {newsError && <NewsError retry={retryNews}/>}
+    {lead && <section>
+      <div className="flex items-center justify-between border-b-2 border-[#8B0000] mb-4 pb-2">
+        <h1 className="font-devanagari text-xl sm:text-3xl font-black">मुख्य खबर</h1>
+      </div>
+      <StoryCard article={lead} variant="lead" priority/>
+    </section>}
+    {!articlesLoading && !newsError && !lead && <NewsEmpty home/>}
+    <NewsSection title="ताज़ा खबरें" url="/latest" articles={latestFeed} loadMore
+      onLoadMore={loadMoreNews} hasMore={hasMoreNews} moreLoading={moreNewsLoading}/>
+    <AdvertisementSlot type="billboard"/>
+    {articles.length>0 && sections.map(section=><DeferredSection key={section.key} section={section}/>)}
+  </div>;
 };

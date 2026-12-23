@@ -6,10 +6,13 @@ export const CategoriesManager: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState({ name:'', name_hi:'', slug:'', description:'', color:'#8B0000' });
   const [editing, setEditing] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState('');
   const fetch = async ()=>{ setLoading(true); try{ const r=await categoriesService.list(); setCats(r); }catch{} setLoading(false); };
   useEffect(()=>{ fetch(); },[]);
   const create = async ()=>{
     if(!form.name || !form.slug) return alert('Name & slug required');
+    setSaveError('');
+    try {
     if(editing){
       await categoriesService.update(editing, form as any);
       setEditing(null);
@@ -18,6 +21,9 @@ export const CategoriesManager: React.FC = () => {
     }
     setForm({ name:'', name_hi:'', slug:'', description:'', color:'#8B0000' });
     fetch();
+    } catch (error: any) {
+      setSaveError(error?.message || 'श्रेणी सहेजी नहीं जा सकी।');
+    }
   };
   const edit = (c:DbCategory)=>{ setForm({ name:c.name, name_hi: c.name_hi||'', slug:c.slug, description: c.description||'', color: c.color||'#8B0000' }); setEditing(c.id); };
   const remove = async (id:string)=>{ if(!confirm('Delete category?')) return; await categoriesService.remove(id); fetch(); };
@@ -32,6 +38,7 @@ export const CategoriesManager: React.FC = () => {
           <input type="color" value={form.color} onChange={e=>setForm({...form, color:e.target.value})} className="h-10 rounded-xl border" />
           <button onClick={create} className="px-4 py-2 bg-[#8B0000] text-white rounded-xl text-xs font-black flex items-center gap-1 justify-center">{editing?<Save className="w-4 h-4" />:<Plus className="w-4 h-4" />} {editing?'Update':'Create'}</button>
         </div>
+        {saveError && <p role="alert" className="mt-3 text-sm text-red-700">{saveError}</p>}
         {editing && <button onClick={()=>{setEditing(null); setForm({ name:'', name_hi:'', slug:'', description:'', color:'#8B0000' });}} className="mt-2 text-xs flex items-center gap-1"><X className="w-3 h-3" /> Cancel</button>}
       </div>
 

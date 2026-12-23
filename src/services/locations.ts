@@ -33,14 +33,15 @@ function read():DbLocation[] {
   return seed;
 }
 function write(rows:DbLocation[]) { localStorage.setItem(LS,JSON.stringify(rows)); window.dispatchEvent(new Event('locations-updated')); }
-function offline(e:any) { return /failed to fetch|fetch failed|could not find the table|placeholder|networkerror|does not exist/i.test(e?.message||''); }
+function offline(e:any) { return /failed to fetch|fetch failed|could not find the table|placeholder|networkerror|aborterror|timed out|timeout|does not exist/i.test(e?.message||''); }
 function isLocal(id:string) { return read().some(x=>x.id===id); }
 export const locationsService={
   async list() {
     let remote:DbLocation[]=[];
-    try { const {data,error}=await supabase.from('locations').select('*').order('type').order('name'); if(error) throw error; remote=data as DbLocation[]; }
-    catch(e) { if(!offline(e)) throw e; }
-    const migrated=await hasNewsMigration();
+    const migration=hasNewsMigration();
+    try { const {data,error}=await supabase.from('locations').select('*').order('type').order('name').abortSignal(AbortSignal.timeout(4000)).retry(false); if(error) throw error; remote=data as DbLocation[]; }
+    catch(e) { if(!offline(e) && (e as any)?.name!=='AbortError') throw e; }
+    const migrated=await migration;
     const local=read().filter(l=>!migrated || !seed.some(s=>s.id===l.id));
     return [...local,...remote.filter(x=>!local.some(l=>l.id===x.id || l.slug===x.slug))];
   },

@@ -14,8 +14,13 @@ export const GlobalFooter: React.FC = () => {
         <div className="flex flex-col lg:flex-row gap-6 pb-6 border-b border-white/10">
           <div className="flex-1">
             <div className="flex items-center gap-3">
-              <img src="/assets/news-paniyara.png" alt="न्यूज़ पनियरा" className="h-20 w-20 object-contain" />
-              <div><h2 className="font-black text-xl font-devanagari">न्यूज़ पनियरा</h2><p className="text-sm">News Paniyara</p></div>
+              <img
+                src="/assets/news-paniyara-logo.webp"
+                sizes="160px"
+                loading="lazy"
+                alt="न्यूज़ पनियरा — हर गांव की खबर"
+                className="w-40 h-auto rounded-lg bg-white p-1 object-contain"
+              />
             </div>
             <p className={`text-sm text-slate-300 mt-3 leading-relaxed max-w-2xl ${isEn?'':'font-devanagari'}`}>
               “सच खबर, सबके लिए”

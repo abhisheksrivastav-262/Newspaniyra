@@ -27,7 +27,7 @@ export const StaticPage: React.FC = () => {
         {(slug === 'about' || slug === '') && (
           <>
             <div className="flex flex-col sm:flex-row gap-4 items-start">
-              <img src="/assets/news-paniyara.png" alt="न्यूज़ पनियरा" className="h-24 w-24 object-contain" />
+              <img src="/assets/news-paniyara-logo.webp" alt="न्यूज़ पनियरा" className="h-24 w-24 object-contain" />
               <div>
                 <p className="font-devanagari font-bold text-lg text-[#8B0000]">न्यूज़ पनियरा — सच खबर, सबके लिए</p>
                 <p className="font-devanagari text-slate-700 dark:text-slate-300 mt-2">
@@ -49,7 +49,7 @@ export const StaticPage: React.FC = () => {
               <div className="p-4 bg-slate-50 dark:bg-slate-800 rounded-xl border">
                 <h3 className="font-black text-slate-900 dark:text-white mb-2">संपादकीय कार्यालय</h3>
                 <div className="flex gap-3">
-                  <img src="/assets/news-paniyara.png" alt="न्यूज़ पनियरा" className="w-14 h-14 object-contain" />
+                  <img src="/assets/news-paniyara-logo.webp" alt="न्यूज़ पनियरा" className="w-14 h-14 object-contain" />
                   <div className="text-xs">
                     <p className="font-black font-devanagari text-sm">ABARAT ALI</p>
                   <p className="text-[#8B0000] font-bold">संपर्क व्यक्ति</p>
@@ -76,7 +76,7 @@ export const StaticPage: React.FC = () => {
             <h2 className="font-devanagari font-bold text-xl text-[#8B0000]">संपर्क सूत्र</h2>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="bg-amber-50 dark:bg-slate-800 p-4 rounded-xl border border-amber-200">
-                <h3 className="font-black font-devanagari flex items-center gap-2"><img src="/assets/news-paniyara.png" className="w-8 h-8 object-contain" /> ABARAT ALI</h3>
+                <h3 className="font-black font-devanagari flex items-center gap-2"><img src="/assets/news-paniyara-logo.webp" className="w-8 h-8 object-contain" /> ABARAT ALI</h3>
                 <p className="text-xs mt-2 space-y-1">
                   <span className="flex items-center gap-2"><MapPin className="w-3 h-3" /> सेक्टर 7, सड़क नंबर 22A, क्वार्टर नंबर 1A, भिलाई, दुर्ग, छत्तीसगढ़</span>
                   <span className="flex items-center gap-2"><MapPin className="w-3 h-3" /> पनियरा बाजार, महराजगंज, उत्तर प्रदेश</span>
