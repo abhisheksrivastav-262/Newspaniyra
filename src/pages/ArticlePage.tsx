@@ -4,6 +4,7 @@ import { useNews } from '../context/NewsContext';
 import { AdvertisementSlot } from '../components/common/AdvertisementSlot';
 import { RichText } from '../components/news/RichText';
 import { StoryCard } from '../components/news/StoryCard';
+import { NewsImage } from '../components/news/NewsImage';
 import { SocialShareButtons } from '../components/common/SocialShareButtons';
 import { 
   Bookmark, Share2, Printer, Clock, Eye, MessageSquare, 
@@ -253,10 +254,10 @@ export const ArticlePage: React.FC = () => {
           </div>
 
           {/* Hero Image & Caption */}
-          {(article.heroImage || article.imageCaption) && <figure className="my-6">
-            {article.heroImage && <div className="rounded-xl overflow-hidden bg-slate-950 aspect-[16/9] shadow-md"><img src={article.heroImage} alt={article.imageCaption || article.title} className="w-full h-full object-cover" /></div>}
+          <figure className="my-6">
+            <div className="rounded-xl overflow-hidden bg-slate-950 min-h-56 max-h-[72vh] shadow-md flex items-center justify-center"><NewsImage src={article.heroImage} fit="contain" alt={article.imageCaption || article.title} className="w-full max-h-[72vh] min-h-56" /></div>
             {article.imageCaption && <figcaption className="text-xs text-slate-500 dark:text-slate-400 mt-2 font-sans-ui italic">{article.imageCaption}</figcaption>}
-          </figure>}
+          </figure>
 
           {/* Key Points Info Box if Available */}
           {article.infoBox && (

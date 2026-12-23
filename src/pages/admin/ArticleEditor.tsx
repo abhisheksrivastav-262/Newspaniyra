@@ -3,9 +3,10 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { articlesService } from '../../services/articles';
 import { locationsService, DbLocation } from '../../services/locations';
-import { mediaService } from '../../services/media';
+import { mediaService, publicImageUrl } from '../../services/media';
 import { RichEditor } from '../../components/admin/RichEditor';
-import { Save, Eye, ArrowLeft, Upload, Image as ImageIcon } from 'lucide-react';
+import { Save, Eye, ArrowLeft, Upload, Image as ImageIcon, LoaderCircle } from 'lucide-react';
+import { NewsImage } from '../../components/news/NewsImage';
 
 function slugify(t:string){ return t.toLowerCase().trim().replace(/[^a-z0-9\u0900-\u097F]+/g,'-').replace(/^-|-$/g,''); }
 
@@ -18,9 +19,11 @@ export const ArticleEditor: React.FC = () => {
   const [authors, setAuthors] = useState<any[]>([]);
   const [loading, setLoading] = useState(!isNew);
   const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState('');
   const [hasCmsFields,setHasCmsFields]=useState(false);
   const [form, setForm] = useState<any>({
-    title:'', title_hi:'', slug:'', subheadline:'', content:'', excerpt:'', category_id:'', state_id:'', district_id:'', city_id:'', locality:'', author_id:'', hero_image_url:'', hero_image_caption:'', language:'hi',
+    title:'', title_hi:'', slug:'', subheadline:'', content:'', excerpt:'', category_id:'', state_id:'', district_id:'', city_id:'', locality:'', author_id:'', hero_image_url:'', hero_image_id:null, thumbnail_url:'', hero_image_caption:'', language:'hi',
     status:'draft', is_breaking:false, is_featured:false, is_trending:false, is_lead:false, is_exclusive:false,
     source_name:'', source_url:'', tags:'', additional_images:'', video_url:'', subcategory:'', is_flash:false, seo_title:'', seo_description:'', seo_keywords:'', published_at:'', scheduled_at:''
   });
@@ -34,11 +37,11 @@ export const ArticleEditor: React.FC = () => {
         setHasCmsFields(Object.prototype.hasOwnProperty.call(a,'is_flash') || id.startsWith('news-') || id.startsWith('local-'));
         setForm({
           title: a.title, title_hi: a.title_hi||'', slug: a.slug, subheadline: a.subheadline||'', content: a.content, excerpt: a.excerpt||'',
-          category_id: a.category_id||a.categories?.id||'', state_id:a.state_id||'', district_id:a.district_id||'', city_id:a.city_id||'', locality:a.locality||'', author_id: a.author_id||a.authors?.id||'', hero_image_url: a.hero_image_url||'', hero_image_caption: a.hero_image_caption||'', language: a.language||'hi',
+          category_id: a.category_id||a.categories?.id||'', state_id:a.state_id||'', district_id:a.district_id||'', city_id:a.city_id||'', locality:a.locality||'', author_id: a.author_id||a.authors?.id||'', hero_image_url: a.hero_image_url||a.thumbnail_url||'', hero_image_id:a.hero_image_id||null, thumbnail_url:a.thumbnail_url||a.hero_image_url||'', hero_image_caption: a.hero_image_caption||'', language: a.language||'hi',
           status: a.status, is_breaking: a.is_breaking, is_featured: a.is_featured, is_trending: a.is_trending, is_lead: a.is_lead, is_exclusive: a.is_exclusive,
           tags:(a.tags||[]).join(', '), additional_images:(a.additional_images||[]).join('\n'), video_url:a.video_url||'', subcategory:a.subcategory||'', is_flash:!!a.is_flash, source_name:a.source_name||'', source_url:a.source_url||'', seo_title: a.seo_title||'', seo_description: a.seo_description||'', seo_keywords: a.seo_keywords||'', published_at: a.published_at||'', scheduled_at: a.scheduled_at||''
         });
-        setPreviewImg(a.hero_image_url||'');
+        setPreviewImg(publicImageUrl(a.hero_image_url || a.thumbnail_url));
         setLoading(false);
       }).catch(e=>{ alert(e.message || 'समाचार नहीं मिला'); setLoading(false); });
     }
@@ -48,9 +51,18 @@ export const ArticleEditor: React.FC = () => {
 
   const handleImage = async (e:React.ChangeEvent<HTMLInputElement>)=>{
     const file=e.target.files?.[0]; if(!file) return;
-    const m=await mediaService.upload(file, 'article-images');
-    setForm((f:any)=>({ ...f, hero_image_url: (m as any).public_url }));
-    setPreviewImg((m as any).public_url);
+    setImageUploadError('');
+    setUploadingImage(true);
+    try {
+      const image=await mediaService.uploadImage(file, 'article-images');
+      setForm((f:any)=>({ ...f, hero_image_url:image.public_url, thumbnail_url:image.public_url, hero_image_id:null }));
+      setPreviewImg(image.public_url);
+    } catch (error:any) {
+      setImageUploadError(error?.message || 'Image upload नहीं हो सका। Supabase Storage configuration जाँचें।');
+    } finally {
+      setUploadingImage(false);
+      e.target.value='';
+    }
   };
 
   const save = async (action:'save'|'draft'|'publish'='save')=>{
@@ -71,6 +83,8 @@ export const ArticleEditor: React.FC = () => {
       state_id: form.state_id || null, district_id: form.district_id || null, city_id: form.city_id || null, locality: form.locality || null,
       author_id: form.author_id || null,
       hero_image_url: form.hero_image_url,
+      hero_image_id: form.hero_image_id || null,
+      thumbnail_url: form.thumbnail_url || form.hero_image_url || null,
       hero_image_caption: form.hero_image_caption,
       language: form.language,
       ...(form.source_name || form.source_url ? {source_name:form.source_name || null, source_url:form.source_url || null} : {}),
@@ -209,19 +223,21 @@ export const ArticleEditor: React.FC = () => {
 
           <div className="bg-white dark:bg-slate-900 rounded-2xl border p-5 space-y-3">
             <h3 className="font-black text-sm flex items-center gap-2"><ImageIcon className="w-4 h-4" /> Hero Image</h3>
-            {previewImg ? <img src={previewImg} alt="" className="w-full h-32 object-cover rounded-xl border" /> : <div className="w-full h-32 bg-slate-100 rounded-xl border flex items-center justify-center text-slate-400 text-xs">No image</div>}
-            <input value={form.hero_image_url} onChange={e=>{setForm({...form, hero_image_url:e.target.value}); setPreviewImg(e.target.value);}} placeholder="Image URL or upload" className="w-full px-3 py-2 rounded-xl border bg-slate-50 text-xs font-mono" />
-            <label className="flex items-center gap-2 px-3 py-2 bg-slate-900 text-white rounded-xl text-xs font-bold cursor-pointer justify-center">
-              <Upload className="w-4 h-4" /> Upload to Supabase
-              <input type="file" accept="image/*" className="hidden" onChange={handleImage} />
+            <NewsImage src={previewImg} alt={form.hero_image_caption || form.title || 'समाचार की तस्वीर'} className="w-full h-36 rounded-xl border" />
+            <input value={form.hero_image_url} onChange={e=>{const value=e.target.value;setForm({...form, hero_image_url:value, thumbnail_url:value, hero_image_id:null}); setPreviewImg(publicImageUrl(value));}} placeholder="Image URL or upload" className="w-full px-3 py-2 rounded-xl border bg-slate-50 text-xs font-mono" />
+            <label className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold justify-center ${uploadingImage?'bg-slate-500 cursor-wait':'bg-slate-900 text-white cursor-pointer'}`}>
+              {uploadingImage ? <LoaderCircle className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} {uploadingImage ? 'तस्वीर अपलोड हो रही है…' : 'Supabase पर तस्वीर अपलोड करें'}
+              <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" disabled={uploadingImage} className="hidden" onChange={handleImage} />
             </label>
+            {imageUploadError && <p role="alert" className="rounded-lg bg-red-50 border border-red-200 p-2 text-xs text-red-800">Upload विफल: {imageUploadError}</p>}
             <label className="block text-xs font-bold">अतिरिक्त तस्वीरें
-              <input type="file" accept="image/*" multiple className="block mt-1 text-xs" onChange={async e=>{
+              <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple className="block mt-1 text-xs" onChange={async e=>{
                 const files=Array.from(e.target.files || []);
                 try {
-                  const uploads=await Promise.all(files.map(file=>mediaService.upload(file,'article-images')));
+                  const uploads=await Promise.all(files.map(file=>mediaService.uploadImage(file,'article-images')));
                   setForm((f:any)=>({...f,additional_images:[f.additional_images,...uploads.map(m=>m.public_url)].filter(Boolean).join('\n')}));
                 } catch(err:any) { alert(err.message); }
+                finally { e.target.value=''; }
               }} />
             </label>
             <textarea value={form.additional_images} onChange={e=>setForm({...form,additional_images:e.target.value})} placeholder="हर तस्वीर का URL अलग पंक्ति में" rows={3} className="w-full border rounded-xl p-2 text-xs" />

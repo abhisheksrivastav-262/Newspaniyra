@@ -2,7 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Article } from '../../types';
 import { useNews } from '../../context/NewsContext';
-import { Bookmark, Share2, Clock, Eye, Sparkles, AlertCircle, Newspaper } from 'lucide-react';
+import { Bookmark, Share2, Clock, Eye, Sparkles, AlertCircle } from 'lucide-react';
+import { NewsImage } from './NewsImage';
 
 interface StoryCardProps {
   article: Article;
@@ -47,7 +48,7 @@ export const StoryCard: React.FC<StoryCardProps> = ({ article, variant = 'standa
       <article className="group relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300">
         <Link to={`/article/${article.id}`} className="block">
           <div className="relative aspect-[16/9] overflow-hidden bg-slate-950">
-            {article.heroImage ? <img src={article.heroImage} alt={article.imageCaption || article.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" loading="lazy" /> : <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-[#1b1b1b] via-[#3a1717] to-[#d52f27]/80"><div className="text-center text-white"><Newspaper className="w-10 h-10 mx-auto mb-2 opacity-80"/><span className="font-devanagari text-sm font-bold">न्यूज़ पनियरा · सत्यापित स्रोत</span></div></div>}
+            <NewsImage src={article.thumbnailImage || article.heroImage} alt={article.imageCaption || article.title} className="w-full h-full group-hover:scale-105 transition-transform duration-500 ease-out" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
             
             {/* Top Badges */}
@@ -123,12 +124,7 @@ export const StoryCard: React.FC<StoryCardProps> = ({ article, variant = 'standa
       <article className="group py-3 border-b border-slate-200 dark:border-slate-800/80 last:border-none">
         <Link to={`/article/${article.id}`} className="flex items-start space-x-3">
           <div className="w-24 h-18 sm:w-28 sm:h-20 rounded overflow-hidden bg-gradient-to-br from-[#1b1b1b] to-[#a91f1a] shrink-0 grid place-items-center">
-            {article.heroImage ? <img
-              src={article.heroImage}
-              alt={article.title}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
-            /> : <Newspaper className="w-6 h-6 text-white/80" />}
+            <NewsImage src={article.thumbnailImage || article.heroImage} alt={article.title} className="w-full h-full group-hover:scale-105 transition-transform duration-300" />
           </div>
           <div className="flex-1 min-w-0">
             <div className="flex items-center space-x-2 text-[10px] uppercase font-bold text-red-800 dark:text-red-400 mb-0.5">
@@ -179,12 +175,7 @@ export const StoryCard: React.FC<StoryCardProps> = ({ article, variant = 'standa
     <article className="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col h-full">
       <Link to={`/article/${article.id}`} className="block flex-1 flex flex-col">
         <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-[#1b1b1b] to-[#a91f1a] shrink-0">
-          {article.heroImage ? <img
-            src={article.heroImage}
-            alt={article.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            loading="lazy"
-          /> : <div className="absolute inset-0 grid place-items-center text-white"><div className="text-center"><Newspaper className="w-8 h-8 mx-auto mb-2 opacity-80"/><span className="font-devanagari text-xs font-bold">न्यूज़ पनियरा · सत्यापित स्रोत</span></div></div>}
+          <NewsImage src={article.thumbnailImage || article.heroImage} alt={article.title} className="w-full h-full group-hover:scale-105 transition-transform duration-300" />
           <div className="absolute top-3 left-3 flex items-center space-x-1.5">
             <span className="bg-red-900/90 text-white font-sans-ui text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider backdrop-blur">
               {article.category}

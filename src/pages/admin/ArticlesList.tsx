@@ -3,6 +3,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { articlesService, DbArticle, NewsFilters } from '../../services/articles';
 import { locationsService } from '../../services/locations';
+import { publicImageUrl } from '../../services/media';
+import { NewsImage } from '../../components/news/NewsImage';
 import { Plus, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const size=20;
@@ -146,7 +148,7 @@ export function ArticlesList() {
           <tbody className="divide-y">{rows.map((a,i)=><tr key={a.id} className="align-top">
             <td className="p-3"><input type="checkbox" checked={selected.has(a.id)} onChange={()=>toggle(a.id)} aria-label="खबर चुनें"/></td>
             <td className="p-3">{(page-1)*size+i+1}</td><td className="p-3 font-mono max-w-24 break-all">{a.id}</td>
-            <td className="p-3 min-w-52"><div className="flex gap-2 items-start"><img src={a.hero_image_url||'/assets/news-paniyara.png'} alt="" className="w-12 h-10 object-cover rounded"/><span className="font-bold font-devanagari">{a.title_hi||a.title}</span></div></td>
+            <td className="p-3 min-w-52"><div className="flex gap-2 items-start"><NewsImage src={publicImageUrl(a.thumbnail_url || a.hero_image_url)} alt={a.title_hi||a.title} className="w-12 h-10 rounded shrink-0"/><span className="font-bold font-devanagari">{a.title_hi||a.title}</span></div></td>
             <td className="p-3">{a.categories?.name_hi||a.categories?.name||'—'}</td>
             <td className="p-3">{location(a.state_id)?.name_hi||location(a.state_id)?.name||'—'}</td>
             <td className="p-3">{a.authors?.name||'—'}</td>

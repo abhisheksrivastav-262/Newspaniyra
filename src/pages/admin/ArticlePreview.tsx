@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { articlesService, DbArticle } from '../../services/articles';
 import { RichText } from '../../components/news/RichText';
+import { NewsImage } from '../../components/news/NewsImage';
+import { publicImageUrl } from '../../services/media';
 
 export function ArticlePreview() {
   const { id }=useParams();
@@ -15,7 +17,7 @@ export function ArticlePreview() {
     <p className="text-xs font-bold text-slate-500">Preview · {row.status}</p>
     <h1 className="font-devanagari text-3xl font-black">{row.title_hi || row.title}</h1>
     <p className="text-slate-600">{row.subheadline}</p>
-    {row.hero_image_url && <img src={row.hero_image_url} alt={row.hero_image_caption || ''} className="w-full rounded-xl"/>}
+    <NewsImage src={publicImageUrl(row.hero_image_url)} alt={row.hero_image_caption || row.title} fit="contain" className="w-full max-h-[70vh] min-h-56 rounded-xl bg-slate-950" />
     <div className="space-y-4"><RichText text={row.content}/></div>
   </article>;
 }
